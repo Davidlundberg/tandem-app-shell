@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tandem</title>
-<meta name="description" content="Award seats for two, watched from the cloud.">
+<meta name="description" content="Award seats, watched from the cloud.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -14,10 +14,10 @@
 <meta name="theme-color" content="#101319" media="(prefers-color-scheme: dark)">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
-<!-- CSP: the sha256 value is the one inline script (id="tandem-js"). Any edit to that script changes
+<!-- Content-Security-Policy: the sha256 value is the one inline script (id="tandem-js"). Any edit to that script changes
      its hash; tools/publish_shell.sh refuses to publish until it matches and prints the right value.
      connect-src is the Supabase project only: sign-in and the travel-api function. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://umimaxkucnugmkifenyg.supabase.co; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js 'sha256-a3lBSlF8YBlWUzdBoDKk4tyLyJjNBH/PyrbQKxUlNXo='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src https://umimaxkucnugmkifenyg.supabase.co; script-src https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js 'sha256-v4OrV88tWLpqQwjO5tRNKnaQwAXRGZPm8NdasGRH4l4='; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="static/icon.svg" type="image/svg+xml">
 <link rel="icon" href="static/icon-192.png" sizes="192x192" type="image/png">
@@ -162,7 +162,16 @@ h1, h2, h3 { text-wrap: balance; }
   letter-spacing: 0.01em;
   color: var(--ink);
 }
-.head-watch { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* The watch switcher: a 44px touch target that takes no more room in the header than the name did. */
+.head-watch {
+  display: inline-flex; align-items: center; gap: 4px;
+  min-height: 44px; min-width: 0; margin: -12px -6px -12px 0; padding: 0 6px;
+  border: 0; background: none; cursor: pointer; border-radius: var(--r-md);
+  font-size: 13px; font-weight: 600; color: var(--ink-2);
+}
+.head-watch-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.head-watch svg { width: 14px; height: 14px; flex: none; color: var(--muted); }
+@media (hover: hover) { .head-watch:hover { color: var(--accent); } }
 .health { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2); min-height: 20px; min-width: 0; }
 .health-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .health-led {
@@ -212,7 +221,7 @@ h1, h2, h3 { text-wrap: balance; }
   bottom: 0;
   z-index: 6;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   background: var(--card);
   border-top: 1px solid var(--line);
   padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
@@ -227,6 +236,16 @@ h1, h2, h3 { text-wrap: balance; }
 }
 .tab-btn svg { width: 22px; height: 22px; }
 .tab-btn[aria-current="page"] { color: var(--accent); }
+
+/* Trips: one-way alerts */
+.trip-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.trip-card.is-paused { opacity: 0.72; }
+.trip-card h3 { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
+.trip-line { font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+.trip-line.fine { font-size: 12px; color: var(--muted); }
+.trip-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+.trip-actions .btn { flex: 1 1 120px; }
+select.input { appearance: none; -webkit-appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 14px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 36px; }
 
 .credit {
   margin-top: auto;
@@ -272,6 +291,8 @@ h1, h2, h3 { text-wrap: balance; }
 /* Hover styles only where there is a real pointer: on a phone a tapped control would otherwise stay "hovered". */
 @media (hover: hover) { .text-btn:hover { color: var(--accent); } }
 .text-btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+.text-danger { color: var(--danger); }
+@media (hover: hover) { .text-danger:hover { color: var(--danger); text-decoration: underline; } }
 
 /* ---------- Pair ticket ---------- */
 .pair-list { display: flex; flex-direction: column; gap: 14px; }
@@ -411,6 +432,8 @@ h1, h2, h3 { text-wrap: balance; }
 .banner-booked p { color: var(--ink-2); }
 .banner-booked .text-btn { align-self: flex-start; margin: 0 0 -8px -4px; }
 .banner-paused { background: var(--subtle); border: 1px dashed var(--line-2); color: var(--ink-2); }
+.banner-note { background: var(--card); border: 1px solid var(--line); }
+.banner-note p { color: var(--ink-2); }
 
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 16px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .panel h3 { font-size: 15px; font-weight: 700; }
@@ -454,7 +477,11 @@ h1, h2, h3 { text-wrap: balance; }
 .dir-btn { border: 0; background: none; border-radius: 8px; min-height: 44px; padding: 4px 6px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-width: 0; }
 .dir-btn b { font-size: 14px; }
 .dir-btn small { font-size: 11px; color: var(--muted); }
-.dir-btn[aria-selected="true"] { background: var(--card); box-shadow: var(--shadow-card); }
+.dir-btn[aria-selected="true"], .dir-btn[aria-pressed="true"] { background: var(--card); box-shadow: var(--shadow-card); }
+.dir-btn[disabled] { cursor: not-allowed; opacity: 0.6; }
+/* On a sheet the ground is already the card colour, so the chosen option is ringed as well as raised. */
+.form .dir-btn[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px var(--accent), var(--shadow-card); }
+.form .dir-btn[aria-pressed="true"] b { color: var(--accent); }
 .legend { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12px; color: var(--ink-2); margin: 0; padding: 0; list-style: none; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 16px; height: 16px; border-radius: 5px; display: inline-block; border: 1px solid var(--line); flex: none; }
@@ -501,6 +528,10 @@ h1, h2, h3 { text-wrap: balance; }
 .def dt { color: var(--muted); font-size: 13px; }
 .def dd { margin: 0; color: var(--ink); overflow-wrap: anywhere; }
 .nowrap { white-space: nowrap; }
+.section-head .text-btn { margin: -12px -4px; color: var(--accent); flex: none; align-self: center; }
+.def-foot { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+.def-foot .text-btn { margin: 0 0 -10px -4px; }
+.tag, .section-head .tag, .option .tag { display: inline-block; vertical-align: 2px; margin-left: 6px; font: 600 10px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; background: var(--subtle); color: var(--ink-2); }
 .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
 .switch-row b { font-size: 15px; }
 .switch-row small { display: block; font-size: 12px; color: var(--muted); }
@@ -586,7 +617,10 @@ h1, h2, h3 { text-wrap: balance; }
 .sheet-panel {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 21;
   max-width: 520px; margin: 0 auto;
-  max-height: 88vh; max-height: 88dvh; overflow-y: auto; overscroll-behavior: contain;
+  /* --kb and --vvh are set from the visual viewport while a keyboard is up, so the sheet sits above it. */
+  bottom: var(--kb, 0px);
+  max-height: min(88vh, calc(var(--vvh, 100vh) - 12px)); max-height: min(88dvh, calc(var(--vvh, 100dvh) - 12px));
+  overflow-y: auto; overscroll-behavior: contain;
   background: var(--card); color: var(--ink);
   border-radius: 22px 22px 0 0;
   box-shadow: var(--shadow-sheet);
@@ -628,6 +662,71 @@ h1, h2, h3 { text-wrap: balance; }
 .option[disabled] { opacity: 0.5; cursor: progress; }
 .option b { font-size: 14.5px; overflow-wrap: anywhere; }
 .option span { font-size: 12.5px; color: var(--muted); }
+/* The watch switcher: one row per watch, then "New watch". */
+.watch-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; align-items: center; min-height: 60px; }
+.watch-row[aria-current="true"] { border-color: var(--accent); }
+.watch-row-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.watch-row-main b { color: var(--ink); }
+.watch-row-side { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.option .watch-row-count { font: 600 12px/1.2 var(--f-mono); color: var(--full); }
+.option .watch-row-count.is-paused { color: var(--muted); }
+.watch-row-side svg { width: 18px; height: 18px; flex: none; color: var(--accent); }
+.needs-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; background: var(--check); box-shadow: 0 0 0 3px var(--check-wash); }
+.new-row { border-style: dashed; }
+.new-row b { color: var(--accent); }
+.new-row[disabled] { opacity: 1; cursor: not-allowed; background: var(--subtle); }
+.new-row[disabled] b { color: var(--muted); }
+/* The watch form. */
+.form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.group-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.field label.sub { font-size: 12px; font-weight: 500; color: var(--muted); }
+.hint { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.field-err { font-size: 13px; font-weight: 600; color: var(--danger); overflow-wrap: anywhere; }
+.input[aria-invalid="true"], .chip-input.is-invalid, .dir-seg.is-invalid { border-color: var(--danger); }
+.input[aria-invalid="true"]:focus, .chip-input.is-invalid:focus-within { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-wash); }
+input.input[type="date"] { -webkit-appearance: none; appearance: none; text-align: left; display: block; }
+input.input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.unit-row { position: relative; display: flex; min-width: 0; }
+.unit-row .input { padding-right: 56px; }
+.unit { position: absolute; right: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 13px; color: var(--muted); pointer-events: none; }
+.chip-input {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  min-height: 48px; padding: 7px 8px;
+  border-radius: var(--r-md); border: 1px solid var(--line-2); background: var(--card); cursor: text; min-width: 0;
+}
+.chip-input:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
+.chip-input.is-off { background: var(--subtle); cursor: default; }
+.code-chip {
+  display: inline-flex; align-items: center; height: 32px; padding-left: 11px;
+  border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--subtle);
+  font-size: 14px; font-weight: 700; letter-spacing: 0.03em; color: var(--ink);
+}
+/* The remove button is a 44px target drawn over the chip's own edge, so the chip can stay small. */
+.chip-x { width: 44px; height: 44px; margin: -6px -9px -6px -7px; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; color: var(--muted); flex: none; }
+.chip-x svg { width: 12px; height: 12px; }
+.chip-x[disabled] { cursor: not-allowed; opacity: 0.5; }
+.chip-entry {
+  flex: 1 1 64px; min-width: 64px; height: 32px; padding: 0 4px; border: 0; background: none; outline: none;
+  font: 600 16px/1.2 var(--f-body); letter-spacing: 0.03em; color: var(--ink); text-transform: uppercase;
+}
+.chip-entry[disabled] { display: none; }
+.shortcuts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 2px; margin: -4px 0 -8px; }
+.shortcuts-label { font-size: 12px; color: var(--muted); margin-right: 6px; }
+.shortcut { min-height: 44px; min-width: 44px; padding: 0 3px; border: 0; background: none; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.shortcut span { font: 600 11.5px/1 var(--f-mono); letter-spacing: 0.04em; padding: 7px 9px; border-radius: var(--r-pill); border: 1px solid var(--line-2); background: var(--card); color: var(--accent); }
+.shortcut[disabled] { cursor: not-allowed; opacity: 0.5; }
+.form-actions { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; flex-wrap: wrap; }
+.note-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; color: var(--ink-2); overflow-wrap: anywhere; }
+/* The primary button stays in reach at the bottom of the sheet, above the keyboard, however long the form is. */
+.sheet-panel.has-foot { padding-bottom: 0; scroll-padding-bottom: 96px; }
+.foot-note { margin: 0 0 10px; font-size: 12.5px; line-height: 1.4; color: var(--check); overflow-wrap: anywhere; }
+.sheet-foot {
+  position: sticky; bottom: 0; z-index: 1;
+  margin: 0 calc(-1 * var(--gutter-r)) 0 calc(-1 * var(--gutter-l));
+  padding: 10px var(--gutter-r) calc(16px + env(safe-area-inset-bottom, 0px)) var(--gutter-l);
+  background: var(--card); border-top: 1px solid var(--line);
+}
 .toast {
   position: fixed; left: var(--gutter-l); right: var(--gutter-r); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 30;
   max-width: 488px; margin: 0 auto;
@@ -655,7 +754,7 @@ h1, h2, h3 { text-wrap: balance; }
         <svg class="brand-mark" viewBox="0 0 28 24" aria-hidden="true"><rect x="2" y="1" width="10" height="15" rx="3" fill="currentColor"/><rect x="16" y="1" width="10" height="15" rx="3" fill="currentColor"/><rect x="0.5" y="18.5" width="27" height="3.5" rx="1.75" fill="currentColor"/></svg>
         <span class="wordmark">Tandem</span>
       </span>
-      <span class="head-watch" id="head-watch"></span>
+      <button class="head-watch" id="head-watch" type="button" data-act="switcher" data-fk="switcher" aria-haspopup="dialog" hidden><span class="head-watch-name" id="head-watch-name"></span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5l4 4 4-4"/></svg></button>
     </div>
     <div class="health health-paused" id="health" role="status"><span class="health-led" aria-hidden="true"></span><span class="health-text" id="health-text">Loading…</span></div>
   </header>
@@ -666,7 +765,7 @@ h1, h2, h3 { text-wrap: balance; }
       <div class="signin-hero">
         <svg class="brand-mark" viewBox="0 0 28 24" aria-hidden="true"><rect x="2" y="1" width="10" height="15" rx="3" fill="currentColor"/><rect x="16" y="1" width="10" height="15" rx="3" fill="currentColor"/><rect x="0.5" y="18.5" width="27" height="3.5" rx="1.75" fill="currentColor"/></svg>
         <h1 class="signin-word" id="signin-word">Tandem</h1>
-        <p class="signin-tag">Two Polaris seats, both ways, at your price. Watched every hour from the cloud.</p>
+        <p class="signin-tag">Business seats both ways, at your price. Watched every hour from the cloud.</p>
       </div>
       <form class="signin-form" id="signin-form" novalidate>
         <div class="field">
@@ -718,6 +817,15 @@ h1, h2, h3 { text-wrap: balance; }
       <div class="credit" id="credit-watch"></div>
     </section>
 
+    <section class="view" id="screen-trips" hidden>
+      <div class="title-block">
+        <span class="eyebrow">One-way alerts</span>
+        <h1 class="view-title" id="trips-title" tabindex="-1">Trips</h1>
+      </div>
+      <div class="view-body" id="trips-body"></div>
+      <div class="credit" id="credit-trips"></div>
+    </section>
+
   </main>
 
   <nav class="tabbar" id="tabbar" aria-label="Tandem" hidden>
@@ -733,6 +841,10 @@ h1, h2, h3 { text-wrap: balance; }
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 12l5.5-5.5"/></svg>
       Watch
     </button>
+    <button class="tab-btn" type="button" data-tab="trips">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12h17"/><path d="M15 6.5l5.5 5.5-5.5 5.5"/><circle cx="5" cy="12" r="1.6"/></svg>
+      Trips
+    </button>
   </nav>
 </div>
 
@@ -745,13 +857,14 @@ h1, h2, h3 { text-wrap: balance; }
 <script id="tandem-js">
 "use strict";
 /* ==========================================================================
-   Tandem shell. Generic app code only: sign-in, three tabs, sheets.
+   Tandem shell. Generic app code only: sign-in, three tabs, sheets, the watch form.
    Everything that describes a trip (name, airports, dates, flights, prices,
-   health) arrives at runtime from GET /board. Nothing trip-specific may be
-   written into this file; tools/publish_shell.sh refuses to publish if it is.
-   The board lives in memory only. It is never written to localStorage.
+   health), and every airport code or city the form offers, arrives at runtime
+   from GET /board. Nothing trip-specific may be written into this file;
+   tools/publish_shell.sh refuses to publish if it is.
+   The board lives in memory only. Of it, only the selected watch's id is kept.
    ========================================================================== */
-var APP_VERSION = "0.2.2";            // lockstep with VERSION in sw.js
+var APP_VERSION = "0.4.0";            // lockstep with VERSION in sw.js
 var TANDEM_SUPABASE = {               // publishable key: public by design; the function checks the user
   url: "https://umimaxkucnugmkifenyg.supabase.co",
   key: "sb_publishable_1wJlFgMwGiOwb7-viFNfeg_qczcRsBx"
@@ -760,9 +873,11 @@ var API_BASE = TANDEM_SUPABASE.url + "/functions/v1/travel-api";
 var LS_AUTH = "tandem.auth.v1";       // own key: other apps share this origin
 var LS_PUSH_OFF = "tandem.push.off.v1"; // "alerts turned off on this phone": a choice, not board data
 var LS_PUSH_GONE = "tandem.push.gone.v1"; // a turned-off endpoint the server has not been told about yet: the endpoint only
+var LS_WATCH = "tandem.watch.v1";     // the selected watch's id and nothing else
 var STALE_MS = 3 * 60 * 60 * 1000;    // a last good check older than this is not current (the watcher's own rule)
 var KEY_DAILY_CALLS = 1000;           // the seats.aero key's daily allowance: the call meter's fixed scale
 var REFRESH_MS = 5 * 60 * 1000;
+var FIRST_CHECK_MS = [5000, 12000, 25000, 45000];   // reloads after a save, while the watch's first check is still to come
 var FETCH_TIMEOUT_MS = 15000;
 var SW_WAIT_MS = 4000, SW_TAP_WAIT_MS = 10000;   // how long to wait for the service worker: on load, after a tap
 var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
@@ -775,8 +890,8 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
   var MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   var MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-  var ESC = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESC[c]; }); }
+  var ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ESCAPES[c]; }); }
   function num(v) { return typeof v === "number" && isFinite(v) ? v : null; }
   function str(v) { return typeof v === "string" ? v : ""; }
   function arr(v) { return Array.isArray(v) ? v : []; }
@@ -839,6 +954,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     board: null, boardAt: 0,
     net: "idle", netMsg: "",           // ok | offline | error
     busy: false,
+    want: "",                          // the watch to ask the board for; "" asks for the default one
     session: null,
     signin: { busy: false }
   };
@@ -846,17 +962,46 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
 
   /* ---------- board access ---------- */
   function normalize(raw) {
-    if (!raw || typeof raw !== "object" || !raw.watch || typeof raw.watch !== "object" || !raw.health || typeof raw.health !== "object") return null;
+    if (!raw || typeof raw !== "object" || !raw.health || typeof raw.health !== "object") return null;
+    // An owner with no watch gets "watch": null, which is the empty state. A board with no watch member at all is not a board.
+    if (raw.watch !== null && (!raw.watch || typeof raw.watch !== "object")) return null;
     var days = obj(raw.days);
     return {
       version: str(raw.version), now: str(raw.now),
       attribution: obj(raw.attribution),
       watch: raw.watch, health: raw.health, push: obj(raw.push),
+      watches: arr(raw.watches).filter(function (x) { return x && typeof x === "object" && x.id != null; }),
+      form: obj(raw.form),
       pairs: arr(raw.pairs).filter(function (p) { return p && typeof p === "object"; }),
       days: { out: arr(days.out).filter(dayOk), back: arr(days.back).filter(dayOk) }
     };
   }
   function dayOk(d) { return d && typeof d === "object" && isDate(d.date); }
+  /* ---------- which watch ---------- */
+  var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  function isUuid(v) { return typeof v === "string" && UUID_RE.test(v); }
+  function rememberedWatch() { try { var v = localStorage.getItem(LS_WATCH); return isUuid(v) ? v.toLowerCase() : ""; } catch (e) { return ""; } }
+  function rememberWatch(id) {
+    S.want = isUuid(id) ? id.toLowerCase() : "";
+    try { if (S.want) localStorage.setItem(LS_WATCH, S.want); else localStorage.removeItem(LS_WATCH); } catch (e) { /* storage refused: the choice lasts for this launch */ }
+  }
+  function isTest(w) { return !!w && w.kind === "smoke"; }
+  function codeOk(c) { return typeof c === "string" && /^[A-Z]{3}$/.test(c); }
+  /* What the server says a watch may be: the limits, the city shortcuts and the parts that are fixed. */
+  function formOf(b) {
+    var f = obj(b.form);
+    var metros = arr(f.metros).map(function (m) { m = obj(m); return { code: str(m.code).toUpperCase(), name: str(m.name), airports: arr(m.airports).filter(codeOk) }; })
+      .filter(function (m) { return codeOk(m.code) && m.airports.length; });
+    return { can: f.can_create === true, reason: str(f.cannot_create_reason), counts: obj(f.counts), limits: obj(f.limits), metros: metros, fixed: obj(f.fixed) };
+  }
+  /* The rows of the switcher. A board from before 0.3.0 has no list: its one watch stands in for it. */
+  function watchRows(b) {
+    if (b.watches.length || !b.watch) return b.watches;
+    var w = b.watch;
+    return [{ id: w.id, name: w.name, kind: w.kind, status: w.status, state: "", full_pairs: 0, origins: w.origins, dests: w.dests, out_from: w.out_from, out_to: w.out_to, selected: true }];
+  }
+  function codesLine(list) { return arr(list).map(str).filter(Boolean).map(function (c, i) { return i === 0 ? "<b>" + esc(c) + "</b>" : esc(c); }).join(" · "); }
+  function seatsWord(n) { return plural(n, "seat", "seats"); }
   function nowOf(b) { return ts(b.now) || S.boardAt || Date.now(); }
   function paxOf(w) { var n = num(w.pax); return n && n > 0 ? n : 2; }
   function capK(w) { var n = num(w.cap_leg); return n ? kfmt(n) : ""; }
@@ -866,8 +1011,11 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   function modeOf(b) {
     var hs = str(b.health.state);
     if (b.watch.status === "paused" || hs === "paused") return "paused";
-    if (neverRan(b)) return "first";
+    // A fault is tested before "not read yet": a service that is failing must never read as a calm "first check pending".
+    // (Dead alerts alone are not a watcher fault; they have their own banner beside whatever the watch is doing.)
     if (hs === "blind") return "blind";
+    if (hs === "error" && !alertsDead(b)) return "error";
+    if (neverRan(b)) return "first";
     if (hs === "stale") return "stale";
     if (!HEALTH_STATES[hs] || hs === "error") return alertsDead(b) ? (isCurrent(b) ? "alertsoff" : "stale") : "error";
     if (needsSetup(b)) return "setup";
@@ -966,10 +1114,10 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       var live = x.out || x.back, word = dirWord(x.out ? "out" : "back");
       if (!live) return "Booked";
       var sure = p.state === "full" || (p.state !== "check" && ownSeats(live) >= pax);
-      return sure ? word + " · " + pax + " seats" : word + " · verify " + pax;
+      return sure ? word + " · " + seatsWord(pax) : word + " · verify " + pax;
     }
-    if (p.state === "full") return pax + " seats both ways";
-    if (p.state === "check") return "Verify " + pax + " seats";
+    if (p.state === "full") return seatsWord(pax) + " both ways";
+    if (p.state === "check") return "Verify " + seatsWord(pax);
     return x.back && !x.out ? "Return only" : "Outbound only";
   }
   function unitedLink(leg, primary) {
@@ -1039,14 +1187,22 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   function pausedBanner() {
     return '<div class="banner banner-paused" data-banner="paused"><strong>Watch paused</strong><p>Tandem is not checking seats.aero or sending alerts. Resume on the Watch tab.</p></div>';
   }
+  /* A route that has never given a usable reading: there is no last good check to fall back on, and the codes may be the reason. */
+  var NEVER_GOOD = "No United award data has come back for this watch";
+  function neverGood(b) { return str(b.health.headline) === NEVER_GOOD; }
   function blindBanner(b) {
+    if (neverGood(b)) {
+      return '<div class="banner banner-danger" role="alert" data-banner="blind"><strong>' + NEVER_GOOD + "</strong><p>seats.aero returned nothing Tandem can use for these airports. If the codes are right, the route may not be covered. Edit the watch, or wait for the next check.</p></div>";
+    }
     var h = b.health, since = ts(h.blind_since) != null ? "Blind since " + fmtWhen(h.blind_since, nowOf(b)) : "Tandem is blind right now";
     return '<div class="banner banner-danger" role="alert" data-banner="blind"><strong>' + since + "</strong><p>Tandem can’t see United award space on seats.aero right now. Below is the last good check, not current space. Tandem won’t report that nothing is available until it can see again.</p></div>";
   }
   function troubleBanner(b, mode) {
     var h = b.health, lastOk = ts(h.last_ok_at) != null ? " Last good check: " + fmtWhen(h.last_ok_at, nowOf(b)) + "." : "";
     var title = headOf(b, mode) || (mode === "stale" ? "No recent check" : "Something went wrong with the last check");
-    var body = mode === "stale" ? "Tandem hasn’t finished a check recently, so what follows may be out of date." : "The watcher reported a problem, so what follows may be out of date.";
+    var body = mode === "stale" ? "Tandem hasn’t finished a check recently, so what follows may be out of date."
+      : ts(h.last_ok_at) == null ? "The watcher reported a problem before this watch had a good check, so nothing here has been checked yet."
+      : "The watcher reported a problem, so what follows may be out of date.";
     return '<div class="banner banner-danger" role="alert" data-banner="' + mode + '"><strong>' + esc(title) + "</strong><p>" + body + lastOk + "</p></div>";
   }
   function setupBanner(b, onWatch) {
@@ -1061,6 +1217,10 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     return '<div class="banner banner-danger" role="alert" data-banner="alertsoff"><strong>Alerts are off on this phone</strong><p>' +
       (current ? "Tandem is still checking every hour, but nothing it finds can reach you. " : "Nothing Tandem finds can reach you until alerts are back on. ") +
       (onWatch ? "See the Alerts card below to turn them back on." : "Open the Watch tab to turn alerts back on.") + "</p></div>";
+  }
+  function testBanner(b) {
+    if (!isTest(b.watch)) return "";
+    return '<div class="banner banner-note" data-banner="test"><strong>This is the test watch</strong><p>It proves the path from seats.aero to this phone. Its alerts are marked TEST.</p></div>';
   }
   function bookedBanner(b) {
     var w = b.watch, o = legOf(w.booked_out_leg), r = legOf(w.booked_back_leg);
@@ -1089,8 +1249,9 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     $("#health-text").textContent = text;
   }
   function renderHead() {
-    var b = S.board;
-    $("#head-watch").textContent = b ? str(b.watch.name) : "";
+    var b = S.board, hw = $("#head-watch");
+    hw.hidden = !b;
+    $("#head-watch-name").textContent = b ? (b.watch ? str(b.watch.name) || "Your watch" : "No watches") : "";
     if (!b) {
       var g = S.gate.kind;
       setHealth(g === "error" || g === "forbidden" ? "health-blind" : "health-paused",
@@ -1098,10 +1259,12 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       return;
     }
     if (S.net !== "ok") { setHealth("health-paused", (S.net === "offline" ? "Offline" : "Couldn’t refresh") + " · showing the " + fmtWhen(new Date(S.boardAt).toISOString(), Date.now()) + " board"); return; }
+    if (!b.watch) { setHealth("health-paused", "No watches · nothing is being checked"); return; }
     var h = b.health, mode = modeOf(b), now = nowOf(b), head = headOf(b, mode), calls = num(h.calls_remaining);
     var tail = calls != null && !/calls left/i.test(head) ? " · " + full(calls) + " calls left" : "";
     if (mode === "paused") { setHealth("health-paused", "Paused · no checks or alerts until you resume"); return; }
-    if (mode === "first") { setHealth("health-paused", "First check pending" + tail); return; }
+    if (mode === "first") { setHealth("health-paused", (b.watch.first_check === "running" ? "First check running" : "First check pending") + tail); return; }
+    if (mode === "blind" && neverGood(b)) { setHealth("health-blind", head); return; }
     if (mode === "blind") {
       if (!head) head = ts(h.blind_since) != null ? "Blind since " + fmtWhen(h.blind_since, now) : "Blind";
       else if (!/blind/i.test(head)) head = "Blind · " + head;
@@ -1120,17 +1283,22 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     return '<span class="credit-line"><a href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(text) + "</a>" + (extra ? ". " + extra : ".") + "</span>";
   }
   function renderCredits() {
-    var b = S.board, tier = b && str(b.watch.tier_label) ? "Cached. Prices are your " + esc(b.watch.tier_label) + " tier." : "Cached.";
+    var b = S.board, w = b ? b.watch : null, tier = w && str(w.tier_label) ? "Cached. Prices are your " + esc(w.tier_label) + " tier." : "Cached.";
     $("#credit-gate").innerHTML = creditHtml("");
-    $("#credit-pairs").innerHTML = creditHtml(tier) + (b ? "<span>Confirm both flights for " + paxOf(b.watch) + " on united.com before you move any points.</span>" : "");
+    $("#credit-pairs").innerHTML = creditHtml(tier) + (w ? "<span>Confirm both flights for " + paxOf(w) + " on united.com before you move any points.</span>" : "");
     $("#credit-dates").innerHTML = creditHtml(tier);
     $("#credit-watch").innerHTML = creditHtml("It comes through your personal API key, which stays on the server.");
+    $("#credit-trips").innerHTML = creditHtml("Seats come from your personal API key. Confirm on united.com before you move any points.");
   }
 
   /* ---------- gate: loading, offline, error, not allowed ---------- */
   function renderGate() {
     var g = S.gate, html = "";
-    if (g.kind === "loading") {
+    if (S.screen === "app" && S.board && !S.board.watch) {
+      html = '<div class="panel" data-gate="empty"><span class="eyebrow">Nothing is being watched</span><p class="empty-big" id="empty-title" tabindex="-1">Set up your first watch.</p>' +
+        "<p>Choose the airports, the dates and your price. Tandem checks United saver space every hour and alerts this phone when seats for everyone appear both ways.</p>" +
+        '<button class="btn btn-primary btn-wide" type="button" data-act="new-watch" data-fk="new-watch">New watch</button></div>' + accountPanel(S.board);
+    } else if (g.kind === "loading") {
       html = '<div class="title-block" aria-busy="true"><span class="eyebrow">Loading your watch…</span><div class="skel skel-title"></div><div class="skel skel-line skel-w80"></div></div>';
       for (var i = 0; i < 2; i++) {
         html += '<div class="panel" aria-hidden="true"><div class="skel skel-pill"></div><div class="skel skel-route"></div><div class="skel skel-line skel-w50"></div>' +
@@ -1159,17 +1327,16 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   /* ---------- Pairs ---------- */
   function renderPairsHead(b) {
     var w = b.watch, pax = paxOf(w), chips = [];
-    function codes(list) { return arr(list).map(str).filter(Boolean).map(function (c, i) { return i === 0 ? "<b>" + esc(c) + "</b>" : esc(c); }).join(" · "); }
-    var o = codes(w.origins), d = codes(w.dests);
+    var o = codesLine(w.origins), d = codesLine(w.dests);
     if (o && d) chips.push(o + " → " + d);
     if (fmtRange(w.out_from, w.out_to)) chips.push("Out " + fmtRange(w.out_from, w.out_to));
     var gmin = num(w.gap_min), gmax = num(w.gap_max);
     if (gmin != null && gmax != null) chips.push("Back " + (gmin === gmax ? gmin : gmin + "–" + gmax) + " days later");
-    chips.push("<b>" + pax + "</b> travelers" + (str(w.cabin) ? " · " + esc(w.cabin) : ""));
+    chips.push("<b>" + pax + "</b> " + (pax === 1 ? "traveler" : "travelers") + (str(w.cabin) ? " · " + esc(w.cabin) : ""));
     if (capK(w)) chips.push("≤ <b>" + capK(w) + "</b> pp each way");
     var ms = num(w.max_stops);
     if (ms != null) chips.push((ms === 0 ? "Nonstop" : "≤ " + plural(ms, "stop", "stops")) + " · United-operated");
-    $("#pairs-head").innerHTML = '<span class="eyebrow">Watch · United Polaris saver</span><h1 class="view-title" id="pairs-title" tabindex="-1">' + esc(w.name || "Your watch") + "</h1>" +
+    $("#pairs-head").innerHTML = '<span class="eyebrow">Watch · United business saver</span><h1 class="view-title" id="pairs-title" tabindex="-1">' + esc(w.name || "Your watch") + "</h1>" +
       '<div class="chips">' + chips.map(function (c) { return '<span class="chip">' + c + "</span>"; }).join("") + "</div>";
   }
   function openCounts(list) { var n = 0; list.forEach(function (d) { if (d.state !== "closed") n++; }); return { n: n, t: list.length }; }
@@ -1198,10 +1365,12 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   }
   /* Before the first run: say what will happen, claim nothing about what was found. */
   function firstRunPanels(b, mode) {
+    var running = mode !== "paused" && b.watch.first_check === "running", next = ts(b.watch.next_check_at);
     var body = mode === "paused"
       ? "<p>The watch is paused, so no check has run. Resume on the Watch tab and the first result will appear here.</p>"
-      : "<p>Tandem checks once an hour. The first result will appear here.</p>";
-    return '<div class="panel" data-panel="first-run"><span class="eyebrow">Getting started</span><p class="empty-big">First check pending.</p>' + body + "</div>" + openingPanel(b);
+      : running ? "<p>Usually under a minute. This page refreshes on its own.</p>"
+      : "<p>Tandem checks once an hour. The first result will appear here" + (next != null ? " by " + fmtClock(next) : "") + ".</p>";
+    return '<div class="panel" data-panel="first-run"' + (running ? ' data-first="running"' : "") + '><span class="eyebrow">Getting started</span><p class="empty-big">' + (running ? "First check running." : "First check pending.") + "</p>" + body + "</div>" + openingPanel(b);
   }
   function progressRow(label, c, allOpen) {
     if (!c.t) return "";
@@ -1210,7 +1379,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     return '<div class="progress-row"><span class="progress-label">' + label + '</span><div class="bar" role="img" aria-label="' + label + ": " + note + '"><span class="bar-fill" style="width:' + pct + '%"></span></div><span class="progress-note">' + note + "</span></div>";
   }
   function renderPairs(b) {
-    var mode = modeOf(b), html = staleBanner(b);
+    var mode = modeOf(b), html = staleBanner(b) + testBanner(b);
     if (mode === "paused") html += pausedBanner();
     if (mode === "blind") html += blindBanner(b);
     if (mode === "stale" || mode === "error") html += troubleBanner(b, mode);
@@ -1225,7 +1394,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       html += "</div>";
     } else if (bothBooked) {
       html += "";
-    } else if (neverRan(b) && S.net === "ok") {
+    } else if (neverRan(b) && S.net === "ok" && mode !== "error" && mode !== "blind") {
       html += firstRunPanels(b, mode);
     } else if (isClean(b)) {
       html += quietPanels(b, mode);
@@ -1293,7 +1462,9 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     return '<div class="month"><h3 class="month-name">' + MONTHS_LONG[m - 1] + " " + y + '</h3><div class="cal" role="group" aria-label="' + MONTHS_LONG[m - 1] + " " + y + '">' + html + "</div>" + detail + "</div>";
   }
   function renderDates(b) {
-    var w = b.watch, pax = paxOf(w), cap = capK(w).replace(/k$/, ""), mode = modeOf(b), fresh = neverRan(b);
+    var w = b.watch, pax = paxOf(w), cap = capK(w).replace(/k$/, ""), mode = modeOf(b);
+    // Nothing has been checked: before the first run, or when the only runs so far failed. An open date with no price is then "not checked", never "no saver".
+    var fresh = neverRan(b) || (mode === "error" && ts(b.health.last_ok_at) == null);
     var list = b.days[S.dir] || [];
     if (!S.picked[S.dir] || !list.some(function (d) { return d.date === S.picked[S.dir]; })) S.picked[S.dir] = pickDefault(list);
     var html = staleBanner(b);
@@ -1307,9 +1478,16 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       '<li><i class="swatch ds-closed" aria-hidden="true"></i>Not open yet</li>' +
       '<li><i class="swatch ds-booked" aria-hidden="true"></i>Booked</li>' +
       (fresh ? '<li><i class="swatch ds-unchecked" aria-hidden="true"></i>Not checked yet</li>' : "") + "</ul>";
-    if (fresh) html += '<p class="fine" data-note="first-run">' + (mode === "paused" ? "The watch is paused and has not run a check, so open dates are blank." : "Tandem has not run its first check yet, so open dates are blank. It checks once an hour.") + "</p>";
+    if (fresh) html += '<p class="fine" data-note="first-run">' + (mode === "paused" ? "The watch is paused and has not run a check, so open dates are blank."
+      : mode === "error" || mode === "blind" ? "No check has finished yet, so open dates are blank."
+      : "Tandem has not run its first check yet, so open dates are blank. It checks once an hour.") + "</p>";
     if (cap) html += '<p class="fine">Cells read price × seats: <b class="num">' + cap + "×4</b> is " + cap + 'k per person with 4 seats left; <b class="num">' + cap + "×?</b> means no seat count.</p>";
-    if (mode === "blind" || mode === "stale" || mode === "error") {
+    if (mode === "blind" && neverGood(b)) {
+      html += blindBanner(b);
+    } else if ((mode === "blind" || mode === "error") && ts(b.health.last_ok_at) == null) {
+      // No good check has ever come back: there is no "last good check" to show, only the fault.
+      html += mode === "blind" ? blindBanner(b) : troubleBanner(b, mode);
+    } else if (mode === "blind" || mode === "stale" || mode === "error") {
       var lastOk = ts(b.health.last_ok_at) != null ? "From " + fmtWhen(b.health.last_ok_at, nowOf(b)) + ". " : "";
       html += '<div class="banner banner-danger" data-banner="dates-last-good"><strong>Showing the last good check</strong><p>' + lastOk + "Tandem can’t confirm any of these dates right now.</p></div>";
     } else if (mode === "paused") {
@@ -1398,7 +1576,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   var RUN_CLASS = { ok: "", blind: " run-blind", fail: " run-fail", none: " run-none" };
   function renderWatch(b) {
     var w = b.watch, h = b.health, now = nowOf(b), pax = paxOf(w), cap = capK(w), mode = modeOf(b), paused = mode === "paused";
-    var html = staleBanner(b);
+    var html = staleBanner(b) + testBanner(b);
     if (mode === "blind") html += blindBanner(b);
     if (mode === "stale" || mode === "error") html += troubleBanner(b, mode);
     if (allSubsDead(b)) html += alertsOffBanner(b, true, mode === "alertsoff");
@@ -1427,7 +1605,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       [counts.ok ? counts.ok + " ok" : "", counts.blind ? counts.blind + " blind" : "", counts.fail ? counts.fail + " failed" : "", counts.none ? counts.none + " no run" : ""].filter(Boolean).join(" · "));
     var used = num(h.calls_used_today), left = num(h.calls_remaining), ceiling = num(h.ceiling);
     html += '<div class="panel" data-panel="health"><div class="section-head"><h3>Health</h3><span>' + summary + "</span></div>";
-    if (fresh) html += '<p data-note="no-runs">Tandem has not run a check yet. Runs show here once the first one finishes, within the hour.</p>';
+    if (fresh) html += '<p data-note="no-runs">' + (mode === "error" || mode === "blind" ? "No check has finished yet." : "Tandem has not run a check yet. Runs show here once the first one finishes, within the hour.") + "</p>";
     else if (runs.length) html += '<div class="runs" role="img" aria-label="Last ' + runs.length + " hourly runs: " + summary + '">' + ticks + '</div><div class="runs-axis" aria-hidden="true"><span>' + runs.length + "h ago</span><span>now</span></div>";
     // Two different counts on one fixed scale: what Tandem itself has spent today, and what is left on the
     // seats.aero key (which other tools may also spend). The scale is the key's daily allowance.
@@ -1462,14 +1640,14 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     html += "</div></div>";
 
     html += '<div class="panel" data-panel="rules"><div class="section-head"><h3>Alert rules</h3><span>' + (del.configured === false || allSubsDead(b) ? "alerts are off" : "alerts are on") + '</span></div><div class="stat-list">' +
-      ruleRow(pax + " seats both ways", "pushes at once, 7 AM–11 PM", true) +
+      ruleRow(seatsWord(pax) + " both ways", "pushes at once, 7 AM–11 PM", true) +
       ruleRow("Found overnight", "waits for 7 AM") +
       ruleRow("Verify " + pax + " · one way", "7:30 AM digest") +
       ruleRow("First " + (cap || "saver seat") + " of the season", "one push, once") +
       ruleRow("Problems", "once a day at most") +
       ruleRow("Runs stop", wd.configured === true ? "watchdog email" : "no watchdog yet") +
       ruleRow("Still watching", "Sundays, silent") +
-      '</div><p class="fine">Times are Eastern. The digest goes out only on days with news. At most 3 hit pushes a day; extras wait for the digest. A pair pushes again only if it becomes ' + pax + " seats both ways, drops 10%, or comes back after 24 hours gone.</p></div>";
+      '</div><p class="fine">Times are Eastern. The digest goes out only on days with news. At most 3 hit pushes a day per watch; extras wait for the digest. A pair pushes again only if it becomes ' + seatsWord(pax) + " both ways, drops 10%, or comes back after 24 hours gone.</p></div>";
 
     var gmin = num(w.gap_min), gmax = num(w.gap_max), ms = num(w.max_stops), capFull = num(w.cap_leg);
     var defs = [];
@@ -1477,39 +1655,49 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     if (o && d) defs.push(["Route", o + " ⇄ " + d]);
     if (fmtRange(w.out_from, w.out_to, true)) defs.push(["Outbound", fmtRange(w.out_from, w.out_to, true)]);
     if (gmin != null && gmax != null) defs.push(["Return", (gmin === gmax ? gmin : gmin + "–" + gmax) + " days after departure" + (fmtRange(w.back_from, w.back_to) ? ' <span class="nowrap">(' + fmtRange(w.back_from, w.back_to) + ")</span>" : "")]);
-    defs.push(["Travelers", pax + ", same flights"]);
-    if (str(w.cabin)) defs.push(["Cabin", w.cabin === "business" ? "Polaris business" : esc(w.cabin)]);
+    var fixed = formOf(b).fixed;
+    defs.push(["Travelers", pax === 1 ? "1" : pax + ", same flights"]);
+    if (str(fixed.cabin) || str(w.cabin)) defs.push(["Cabin", esc(str(fixed.cabin) || w.cabin)]);
+    if (str(fixed.program)) defs.push(["Program", esc(fixed.program)]);
     if (capFull != null) defs.push(["Price", "≤ " + full(capFull) + " miles per person each way" + (str(w.tier_label) ? ", your " + esc(w.tier_label) + " tier" : "")]);
     if (ms != null) defs.push(["Routing", "United-operated, " + (ms === 0 ? "nonstop only" : "nonstop or up to " + plural(ms, "stop", "stops"))]);
     defs.push(["Seats", "Pushes only when both legs show " + pax + "+. Unknown counts go to the digest as “verify " + pax + "”. 1 seat never alerts."]);
-    html += '<div class="panel" data-panel="definition"><div class="section-head"><h3>' + esc(w.name || "Your watch") + '</h3><span>set up for you</span></div><dl class="def">' +
-      defs.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") +
-      '</dl><p class="fine">A watch can’t be edited from the phone yet.</p></div>';
+    var canEdit = !isTest(w) && w.editable !== false;
+    html += '<div class="panel" data-panel="definition"><div class="section-head"><h3>' + esc(w.name || "Your watch") + (isTest(w) ? '<span class="tag">Test</span>' : "") + "</h3>" +
+      (canEdit ? '<button class="text-btn" type="button" data-act="edit-watch" data-fk="edit-watch">Edit</button>' : "") + '</div><dl class="def">' +
+      defs.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") + "</dl>" +
+      (isTest(w) ? '<div class="def-foot"><p class="fine">The test watch can’t be edited. You can pause or delete it.</p>' +
+        '<button class="text-btn text-danger" type="button" data-act="delete-watch" data-fk="delete-watch">Delete test watch…</button></div>' : "") + "</div>";
 
-    var email = S.session && S.session.user ? str(S.session.user.email) : "";
-    html += '<div class="panel" data-panel="account"><div class="account-row"><span>' + (email ? "Signed in as " + esc(email) : "Signed in") + '</span><button class="text-btn" type="button" data-act="signout" data-fk="signout">Sign out</button></div>' +
-      '<p class="fine">Tandem ' + esc(APP_VERSION) + (b.version ? " · watcher " + esc(b.version) : "") + "</p></div>";
+    html += accountPanel(b);
     $("#watch-body").innerHTML = html;
+  }
+  function accountPanel(b) {
+    var email = S.session && S.session.user ? str(S.session.user.email) : "";
+    return '<div class="panel" data-panel="account"><div class="account-row"><span>' + (email ? "Signed in as " + esc(email) : "Signed in") + '</span><button class="text-btn" type="button" data-act="signout" data-fk="signout">Sign out</button></div>' +
+      '<p class="fine">Tandem ' + esc(APP_VERSION) + (b.version ? " · watcher " + esc(b.version) : "") + "</p></div>";
   }
 
   /* ---------- render ---------- */
   function render() {
     var active = document.activeElement, fk = active && active.getAttribute ? active.getAttribute("data-fk") : null;
-    var inApp = S.screen === "app" && !!S.board;
+    // With a board but no watch there are no tabs to show: the gate screen carries the empty state.
+    var inApp = S.screen === "app" && !!S.board && !!S.board.watch;
     $("#screen-signin").hidden = S.screen !== "signin";
     $("#app-head").hidden = S.screen === "signin";
-    $("#screen-gate").hidden = !(S.screen === "gate" || (S.screen === "app" && !S.board));
+    $("#screen-gate").hidden = !(S.screen === "gate" || (S.screen === "app" && !inApp));
     $("#screen-pairs").hidden = !(inApp && S.tab === "pairs");
     $("#screen-dates").hidden = !(inApp && S.tab === "dates");
     $("#screen-watch").hidden = !(inApp && S.tab === "watch");
+    $("#screen-trips").hidden = !(inApp && S.tab === "trips");
     $("#tabbar").hidden = !inApp;
     $$(".tab-btn").forEach(function (t) { if (inApp && t.getAttribute("data-tab") === S.tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current"); });
     // Without a board, nothing of the last one stays in the page, hidden or not.
-    if (!inApp) ["#pairs-head", "#pairs-body", "#dates-body", "#watch-body"].forEach(function (id) { $(id).innerHTML = ""; });
-    if (S.screen === "signin") { $("#gate-body").innerHTML = ""; $("#head-watch").textContent = ""; renderSignin(); return; }
+    if (!inApp) ["#pairs-head", "#pairs-body", "#dates-body", "#watch-body", "#trips-body"].forEach(function (id) { $(id).innerHTML = ""; });
+    if (S.screen === "signin") { $("#gate-body").innerHTML = ""; $("#head-watch-name").textContent = ""; renderSignin(); return; }
     renderHead(); renderCredits();
     if (!inApp) { renderGate(); }
-    else { renderPairsHead(S.board); renderPairs(S.board); renderDates(S.board); renderWatch(S.board); }
+    else { renderPairsHead(S.board); renderPairs(S.board); renderDates(S.board); renderWatch(S.board); renderTrips(); }
     if (fk && $("#sheet").hidden && (!document.activeElement || document.activeElement === document.body)) focusKey(fk);
   }
   function focusKey(fk) {
@@ -1518,17 +1706,19 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     return false;
   }
   function goTab(tab, focusTitle) {
-    if (tab !== "pairs" && tab !== "dates" && tab !== "watch") return;
+    if (tab !== "pairs" && tab !== "dates" && tab !== "watch" && tab !== "trips") return;
     S.tab = tab; P.msg = ""; closeSheet(true); render(); window.scrollTo(0, 0);
+    if (tab === "trips" && (!T.list || Date.now() - T.at > 60000)) loadTrips();
     if (focusTitle) { var t = $("#" + tab + "-title"); if (t) t.focus({ preventScroll: true }); }
   }
 
   /* ---------- sheet + toast ---------- */
   var sheetReturn = null, sheetPair = null;
-  function openSheet(html) {
+  function openSheet(html, withFoot) {
     var active = document.activeElement;
     if ($("#sheet").hidden) sheetReturn = active && active.getAttribute ? active.getAttribute("data-fk") : null;
     var sh = $("#sheet");
+    sh.className = "sheet-panel" + (withFoot ? " has-foot" : "");
     sh.innerHTML = '<div class="sheet-grip" aria-hidden="true"></div>' + html;
     sh.hidden = false; $("#scrim").hidden = false; sh.scrollTop = 0;
     $("#app").inert = true; $("#app").setAttribute("aria-hidden", "true");
@@ -1541,7 +1731,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     sh.hidden = true; $("#scrim").hidden = true; sh.innerHTML = "";
     $("#app").inert = false; $("#app").removeAttribute("aria-hidden");
     document.body.classList.remove("sheet-open");
-    sheetPair = null;
+    sheetPair = null; F = null; TF = null;
     if (!skipFocus && !focusKey(sheetReturn)) $("#main").focus({ preventScroll: true });
     sheetReturn = null;
   }
@@ -1626,6 +1816,358 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       '<button class="btn btn-danger btn-wide" type="button" data-act="unbook-confirm" data-leg-id="' + esc(legId) + '">Mark as not booked</button>');
   }
 
+  /* ---------- watches: the switcher ---------- */
+  var CHECK_SVG = '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 10.5l3.5 3.5 7.5-8"/></svg>';
+  var X_SVG = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7"/></svg>';
+  function codesPlain(list) { return arr(list).map(str).filter(Boolean).map(esc).join(" · "); }
+  function switcherSheet() {
+    var b = S.board;
+    if (!b) return;
+    var f = formOf(b), lim = f.limits, c = f.counts, rows = "";
+    watchRows(b).forEach(function (r) {
+      var cur = r.selected === true || (!!b.watch && String(r.id) === String(b.watch.id));
+      var o = codesPlain(r.origins), d = codesPlain(r.dests), dates = fmtRange(r.out_from, r.out_to), n = num(r.full_pairs) || 0, side = "";
+      if (r.state === "blind" || r.state === "stale" || r.state === "error") side += '<span class="needs-dot" role="img" aria-label="needs a look"></span>';
+      if (r.status === "paused") side += '<span class="watch-row-count is-paused">Paused</span>';
+      else if (n > 0) side += '<span class="watch-row-count">' + plural(n, "full pair", "full pairs") + "</span>";
+      if (cur) side += CHECK_SVG;
+      rows += '<button class="option watch-row" type="button" data-act="pick-watch" data-watch-id="' + esc(r.id) + '"' + (cur ? ' aria-current="true"' : "") + ">" +
+        '<span class="watch-row-main"><b>' + esc(str(r.name) || "Your watch") + (isTest(r) ? '<span class="tag">Test</span>' : "") + "</b>" +
+        (o && d ? "<span>" + o + " → " + d + "</span>" : "") + (dates ? "<span>Out " + dates + "</span>" : "") + "</span>" +
+        (side ? '<span class="watch-row-side">' + side + "</span>" : "") + "</button>";
+    });
+    rows += '<button class="option new-row" type="button" data-act="new-watch"' + (f.can ? "" : " disabled") + "><b>New watch</b><span>" +
+      esc(f.can ? "Watch another trip for saver space" : (f.reason || "A new watch can’t be added right now.")) + "</span></button>";
+    var fine = [c.active, lim.active_max, c.total, lim.watches_max].every(function (x) { return num(x) != null; })
+      ? '<p class="fine" data-note="watch-counts">' + c.active + " of " + lim.active_max + " running · " + c.total + " of " + lim.watches_max + " saved</p>" : "";
+    openSheet('<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">Your watches</h2><button class="text-btn" type="button" data-act="close">Close</button></div>' +
+      '<div class="option-list">' + rows + "</div>" + fine);
+  }
+  /* Another watch: remember it, load its board, close the sheet. The tab stays where it was. */
+  async function pickWatch(id) {
+    var b = S.board;
+    if (!b || !id) return;
+    if (b.watch && String(b.watch.id) === String(id)) { closeSheet(); return; }
+    $$("#sheet button").forEach(function (x) { x.disabled = true; });
+    stopFirstPolls();
+    rememberWatch(String(id));
+    await reload();
+    if (S.screen === "signin") return;
+    closeSheet(true);
+    window.scrollTo(0, 0);
+    if (!focusKey("switcher")) $("#main").focus({ preventScroll: true });
+  }
+
+  /* ---------- watches: the form ----------
+     F is the open form: what has been typed, the limits and shortcuts it was opened with, and where it is in
+     its flow (form, delete, note). The page checks nothing itself beyond what the inputs allow: it posts the
+     form and shows the server's words. */
+  var F = null;
+  var FIELD_ORDER = ["name", "from", "to", "out_from", "out_to", "gap", "pax", "cap_leg", "max_stops"];
+  var FIELD_INPUTS = { name: ["wf-name"], from: ["wf-from"], to: ["wf-to"], out_from: ["wf-out-from"], out_to: ["wf-out-to"], gap: ["wf-gap-min", "wf-gap-max"], cap_leg: ["wf-cap"] };
+  function digits(v) { return String(v).replace(/[,\s]/g, ""); }
+  function capShown(v) { var t = digits(v); return /^\d{1,9}$/.test(t) ? full(Number(t)) : String(v).trim(); }
+  /* The parts of a watch that, once changed, make Tandem start it again. The airports' order is not one of them. */
+  function defSig(v) {
+    var set = function (list) { return list.slice().sort().join(","); };
+    return [set(v.from), set(v.to), v.fromText ? "+" : "", v.toText ? "+" : "", v.out_from, v.out_to, digits(v.gap_min), digits(v.gap_max), v.pax, digits(v.cap), v.stops].join("|");
+  }
+  function openWatchForm(mode) {
+    var b = S.board;
+    if (!b) return;
+    var f = formOf(b), w = mode === "edit" ? b.watch : null;
+    if (mode === "edit" ? (!w || isTest(w) || w.editable === false) : !f.can) return;
+    var v = w ? {
+      name: str(w.name), from: arr(w.origins).map(str).filter(Boolean), to: arr(w.dests).map(str).filter(Boolean), fromText: "", toText: "",
+      out_from: isDate(w.out_from) ? w.out_from : "", out_to: isDate(w.out_to) ? w.out_to : "",
+      gap_min: num(w.gap_min) != null ? String(w.gap_min) : "", gap_max: num(w.gap_max) != null ? String(w.gap_max) : "",
+      pax: num(w.pax), cap: num(w.cap_leg) != null ? full(w.cap_leg) : "", stops: num(w.max_stops)
+    } : { name: "", from: [], to: [], fromText: "", toText: "", out_from: "", out_to: "", gap_min: "7", gap_max: "9", pax: 2, cap: "", stops: 1 };
+    F = { mode: w ? "edit" : "new", step: "form", id: w ? String(w.id) : "", name: w ? str(w.name) : "", paused: !!w && w.status === "paused",
+      booked: !!w && !!(legOf(w.booked_out_leg) || legOf(w.booked_back_leg)),
+      lim: f.limits, metros: f.metros, fixed: f.fixed, v: v, base: w ? defSig(v) : "", errors: {}, banner: "", saving: false, done: null };
+    drawForm();
+  }
+  function maxAirports() { var n = F ? num(F.lim.airports_max) : null; return n && n > 0 ? n : 4; }
+  function chipsHtml(side) {
+    return F.v[side].map(function (c) {
+      return '<span class="code-chip" data-chip="' + esc(c) + '">' + esc(c) + '<button class="chip-x" type="button" data-act="chip-remove" data-side="' + side + '" data-code="' + esc(c) + '" aria-label="Remove ' + esc(c) + '">' + X_SVG + "</button></span>";
+    }).join("");
+  }
+  function errSlot(key) {
+    var m = str(F.errors[key]);
+    return '<p class="field-err" role="alert" id="wf-' + key + '-err" data-err="' + key + '"' + (m ? "" : " hidden") + ">" + esc(m) + "</p>";
+  }
+  function chipField(side, label, hint) {
+    var id = "wf-" + side, isFull = F.v[side].length >= maxAirports();
+    var cuts = F.metros.map(function (m) {
+      return '<button class="shortcut" type="button" data-act="metro" data-side="' + side + '" data-code="' + esc(m.code) + '" aria-label="' + esc((m.name || m.code) + ": " + m.airports.join(", ")) + '"' + (isFull ? " disabled" : "") + "><span>" + esc(m.code) + "</span></button>";
+    }).join("");
+    return '<div class="field" data-field="' + side + '"><label for="' + id + '">' + label + "</label>" +
+      '<div class="chip-input' + (isFull ? " is-off" : "") + (F.errors[side] ? " is-invalid" : "") + '" data-chip-box="' + side + '">' + chipsHtml(side) +
+      '<input class="chip-entry" id="' + id + '" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="done" value="' + esc(F.v[side + "Text"]) + '" aria-describedby="' + id + "-hint " + id + '-err"' + (F.errors[side] ? ' aria-invalid="true"' : "") + (isFull ? " disabled" : "") + "></div>" +
+      '<p class="hint" id="' + id + '-hint">' + hint + "</p>" +
+      (cuts ? '<div class="shortcuts" role="group" aria-label="City shortcuts for ' + label + '"><span class="shortcuts-label">City shortcuts</span>' + cuts + "</div>" : "") +
+      errSlot(side) + "</div>";
+  }
+  function segHtml(key, name, opts, cur) {
+    return '<div class="dir-seg' + (F.errors[key] ? " is-invalid" : "") + '" role="group" aria-label="' + name + '" data-seg="' + key + '" style="grid-template-columns:repeat(' + opts.length + ',minmax(0,1fr))">' + opts.map(function (o) {
+      return '<button class="dir-btn" type="button" data-act="seg" data-seg-key="' + key + '" data-val="' + o[0] + '" aria-pressed="' + (cur === o[0]) + '"><b>' + o[1] + "</b></button>";
+    }).join("") + "</div>";
+  }
+  function drawForm() {
+    var v = F.v, lim = F.lim, fx = F.fixed, edit = F.mode === "edit", e = F.errors;
+    var inv = function (k) { return e[k] ? ' aria-invalid="true"' : ""; };
+    var paxMin = num(lim.pax_min) || 1, paxMax = num(lim.pax_max) || 4, paxOpts = [];
+    if (!(paxMax >= paxMin && paxMax - paxMin < 9)) { paxMin = 1; paxMax = 4; }
+    for (var i = paxMin; i <= paxMax; i++) paxOpts.push([i, String(i)]);
+    var stops = arr(lim.stops).filter(function (n) { return num(n) != null && n >= 0 && n < 4; });
+    var stopOpts = (stops.length ? stops : [0, 1]).map(function (n) { return [n, n === 0 ? "Nonstop only" : "Up to " + plural(n, "stop", "stops")]; });
+    var dateAttrs = (isDate(lim.out_earliest) ? ' min="' + lim.out_earliest + '"' : "") + (isDate(lim.out_latest) ? ' max="' + lim.out_latest + '"' : "");
+    var nameMax = num(lim.name_max) > 0 ? lim.name_max : 40;
+    var capHint = num(lim.cap_min) != null && num(lim.cap_max) != null ? full(lim.cap_min) + " to " + full(lim.cap_max) : "";
+    var price = [esc(str(fx.price)), isDate(fx.price_valid_through) ? "valid through " + fmtLong(fx.price_valid_through) : ""].filter(Boolean).join(" · ");
+    var fixed = [["Cabin", esc(str(fx.cabin))], ["Price", price], ["Program", esc(str(fx.program))]].filter(function (x) { return x[1]; });
+    var html = '<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">' + (edit ? "Edit watch" : "New watch") + '</h2><button class="text-btn" type="button" data-act="close">Cancel</button></div>' +
+      '<div class="banner banner-danger" role="alert" data-banner="form"' + (F.banner ? "" : " hidden") + "><strong>" + esc(F.banner) + "</strong></div>" +
+      '<div class="form" data-form="' + F.mode + '">' +
+      '<div class="field" data-field="name"><label for="wf-name">Name</label>' +
+      '<input class="input" id="wf-name" type="text" maxlength="' + nameMax + '" placeholder="Optional" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" value="' + esc(v.name) + '" aria-describedby="wf-name-hint wf-name-err"' + inv("name") + ">" +
+      '<p class="hint" id="wf-name-hint">Leave it empty and Tandem names the watch after the destination and season.</p>' + errSlot("name") + "</div>" +
+      chipField("from", "From", "Up to 4 airports, by 3-letter code. The first is your preferred one.") +
+      chipField("to", "To", "Up to 4 airports. From × To can be 8 combinations at most.") +
+      '<div class="field" role="group" aria-labelledby="wf-depart-label" data-field="depart"><span class="group-label" id="wf-depart-label">Depart between</span><div class="form-grid">' +
+      '<div class="field"><label class="sub" for="wf-out-from">Earliest</label><input class="input" id="wf-out-from" type="date"' + dateAttrs + ' value="' + esc(v.out_from) + '" aria-describedby="wf-out_from-err"' + inv("out_from") + "></div>" +
+      '<div class="field"><label class="sub" for="wf-out-to">Latest</label><input class="input" id="wf-out-to" type="date"' + dateAttrs + ' value="' + esc(v.out_to) + '" aria-describedby="wf-out_to-err"' + inv("out_to") + "></div>" +
+      "</div>" + errSlot("out_from") + errSlot("out_to") + "</div>" +
+      '<div class="field" role="group" aria-labelledby="wf-gap-label" data-field="gap"><span class="group-label" id="wf-gap-label">Trip length</span><div class="form-grid">' +
+      '<div class="field"><label class="sub" for="wf-gap-min">Shortest</label><div class="unit-row"><input class="input num" id="wf-gap-min" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="' + esc(v.gap_min) + '" aria-describedby="wf-gap-hint wf-gap-err"' + inv("gap") + '><span class="unit" aria-hidden="true">days</span></div></div>' +
+      '<div class="field"><label class="sub" for="wf-gap-max">Longest</label><div class="unit-row"><input class="input num" id="wf-gap-max" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="3" value="' + esc(v.gap_max) + '" aria-describedby="wf-gap-hint wf-gap-err"' + inv("gap") + '><span class="unit" aria-hidden="true">days</span></div></div>' +
+      '</div><p class="hint" id="wf-gap-hint">Days from your departure to the flight home.</p>' + errSlot("gap") + "</div>" +
+      '<div class="field" data-field="pax"><span class="group-label">Travelers</span>' + segHtml("pax", "Travelers", paxOpts, v.pax) + errSlot("pax") + "</div>" +
+      '<div class="field" data-field="cap_leg"><label for="wf-cap">Max miles per person, each way</label>' +
+      '<input class="input num" id="wf-cap" type="text" inputmode="numeric" autocomplete="off" maxlength="11" value="' + esc(v.cap) + '" aria-describedby="wf-cap-hint wf-cap_leg-err"' + inv("cap_leg") + ">" +
+      (capHint ? '<p class="hint" id="wf-cap-hint">' + capHint + "</p>" : "") + errSlot("cap_leg") + "</div>" +
+      '<div class="field" data-field="max_stops"><span class="group-label">Stops</span>' + segHtml("max_stops", "Stops", stopOpts, v.stops) + errSlot("max_stops") + "</div>" +
+      (fixed.length ? '<div class="field" data-field="fixed"><dl class="def">' + fixed.map(function (x) { return "<dt>" + x[0] + "</dt><dd>" + x[1] + "</dd>"; }).join("") +
+        '</dl><p class="hint">These can’t be changed yet.</p></div>' : "") +
+      (edit ? '<div class="form-actions"><button class="btn btn-quiet" type="button" data-act="form-pause">' + (F.paused ? "Resume watch" : "Pause watch") + "</button>" +
+        '<button class="text-btn text-danger" type="button" data-act="delete-watch">Delete watch…</button></div>' : "") +
+      "</div>" +
+      '<div class="sheet-foot">' +
+      (edit ? '<p class="foot-note" data-note="reset"' + (defSig(v) !== F.base ? "" : " hidden") + ">Changing the airports, dates, trip length, travelers, max miles or stops clears what Tandem has found for this watch and starts again. Renaming does not.</p>" : "") +
+      '<button class="btn btn-primary btn-wide" type="button" id="wf-save" data-act="form-save">' + (edit ? "Save changes" : "Start watching") + "</button></div>";
+    openSheet(html, true);
+  }
+  function readForm() {
+    if (!F || F.step !== "form") return;
+    var v = F.v, g = function (id) { var el = $("#" + id); return el ? el.value : ""; };
+    v.name = g("wf-name"); v.fromText = g("wf-from"); v.toText = g("wf-to");
+    v.out_from = g("wf-out-from"); v.out_to = g("wf-out-to"); v.gap_min = g("wf-gap-min"); v.gap_max = g("wf-gap-max"); v.cap = g("wf-cap");
+  }
+  /* The note appears the moment a save would clear what this watch has found. */
+  function noteReset() {
+    var note = $('#sheet [data-note="reset"]');
+    if (!F || F.step !== "form" || !note) return;
+    readForm();
+    note.hidden = defSig(F.v) === F.base;
+  }
+  /* ---- airport chips ---- */
+  function addCodes(side, codes) {
+    var list = F.v[side], max = maxAirports();
+    codes.forEach(function (c) { if (list.length < max && list.indexOf(c) < 0) list.push(c); });
+  }
+  /* A city shortcut stands for its airports, so he sees the real ones and can remove any. */
+  function expandCode(t) { for (var i = 0; i < F.metros.length; i++) if (F.metros[i].code === t) return F.metros[i].airports; return [t]; }
+  /* Typed text into chips. Letters only, upper-cased; the third letter, a space or a comma ends a code. Returns what stays in the box. */
+  function takeText(side, text, flush) {
+    var rest = "", parts = String(text).toUpperCase().split(/[\s,]+/), last = parts.length - 1;
+    parts.forEach(function (raw, i) {
+      var t = raw.replace(/[^A-Z]/g, "");
+      while (t.length >= 3) { addCodes(side, expandCode(t.slice(0, 3))); t = t.slice(3); }
+      if (t && (i < last || flush)) addCodes(side, expandCode(t));
+      else if (t) rest = t;
+    });
+    return rest;
+  }
+  function syncChips(side, keepFocus) {
+    var box = $('#sheet [data-chip-box="' + side + '"]'), input = $("#wf-" + side);
+    if (!F || !box || !input) return;
+    var had = keepFocus || document.activeElement === input, isFull = F.v[side].length >= maxAirports();
+    $$(".code-chip", box).forEach(function (n) { n.remove(); });
+    input.insertAdjacentHTML("beforebegin", chipsHtml(side));
+    if (isFull) input.value = "";
+    input.disabled = isFull || F.saving;
+    box.classList.toggle("is-off", isFull);
+    $$('#sheet [data-act="metro"][data-side="' + side + '"]').forEach(function (x) { x.disabled = isFull || F.saving; });
+    if (F.saving) $$(".chip-x", box).forEach(function (x) { x.disabled = true; });
+    // Focus stays in the field: on its box while there is room, else on the last chip's remove button.
+    var a = document.activeElement;
+    if (had || !a || a === document.body) {
+      var target = isFull ? $$(".chip-x", box).pop() : (had ? input : ($$(".chip-x", box).pop() || input));
+      if (target && !target.disabled) target.focus({ preventScroll: true });
+    }
+    noteReset();
+  }
+  function chipEntry(el) {
+    var side = el.id === "wf-to" ? "to" : "from", rest = takeText(side, el.value, false);
+    if (el.value !== rest) el.value = rest;
+    syncChips(side);
+  }
+  /* ---- showing what the server said ---- */
+  function showErrors(focusFirst) {
+    var sh = $("#sheet"), e = F.errors, first = null;
+    FIELD_ORDER.forEach(function (k) {
+      var slot = $('[data-err="' + k + '"]', sh), m = str(e[k]);
+      if (slot) { slot.textContent = m; slot.hidden = !m; }
+      (FIELD_INPUTS[k] || []).forEach(function (id) { var el = $("#" + id); if (el) { if (m) el.setAttribute("aria-invalid", "true"); else el.removeAttribute("aria-invalid"); } });
+      var box = $('[data-chip-box="' + k + '"]', sh) || $('[data-seg="' + k + '"]', sh);
+      if (box) box.classList.toggle("is-invalid", !!m);
+      if (m && !first) first = k;
+    });
+    var ban = $('[data-banner="form"]', sh);
+    if (ban) { ban.firstChild.textContent = F.banner; ban.hidden = !F.banner; }
+    if (!focusFirst) return;
+    if (F.banner || !first) { sh.scrollTop = 0; var save = $("#wf-save"); if (save) save.focus({ preventScroll: true }); return; }
+    var target = FIELD_INPUTS[first] ? $("#" + FIELD_INPUTS[first][0]) : null;
+    if (!target || target.disabled) target = $('[data-chip-box="' + first + '"] .chip-x', sh) || $('[data-seg="' + first + '"] [aria-pressed="true"]', sh) || $('[data-seg="' + first + '"] button', sh);
+    if (target) { target.focus({ preventScroll: true }); var field = target.closest("[data-field]") || target; field.scrollIntoView({ block: "nearest" }); }
+  }
+  function setSaving(on, label) {
+    $$("#sheet button, #sheet input").forEach(function (x) { x.disabled = on; });
+    var btn = $("#wf-save");
+    if (btn) btn.textContent = on ? "Saving…" : label;
+    if (!on) { syncChips("from"); syncChips("to"); }
+  }
+  /* A whole number goes as a number; anything else goes as it was typed, for the server to answer. */
+  function wholeOr(s, grouped) { var t = String(s).trim(), d = grouped ? digits(t) : t; return !t ? null : (/^\d{1,9}$/.test(d) ? Number(d) : t); }
+  function formBody() {
+    var v = F.v;
+    return { name: v.name.trim(), from: v.from.slice(), to: v.to.slice(), out_from: v.out_from, out_to: v.out_to,
+      gap_min: wholeOr(v.gap_min), gap_max: wholeOr(v.gap_max), pax: v.pax, cap_leg: wholeOr(v.cap, true), max_stops: v.stops };
+  }
+  async function saveWatch() {
+    var me = F;
+    if (!me || me.saving || me.step !== "form") return;
+    readForm();
+    // Letters still sitting in a box were typed too.
+    ["from", "to"].forEach(function (side) { var el = $("#wf-" + side); me.v[side + "Text"] = takeText(side, me.v[side + "Text"], true); if (el) el.value = ""; syncChips(side); });
+    var edit = me.mode === "edit", label = edit ? "Save changes" : "Start watching", res = null, err = null;
+    me.errors = {}; me.banner = ""; me.saving = true;
+    showErrors(false); setSaving(true, label);
+    try { res = obj(await api("POST", edit ? "/watch/" + encodeURIComponent(me.id) + "/edit" : "/watches", formBody())); } catch (e) { err = e; }
+    me.saving = false;
+    if (err && err.kind === "signedout") { toSignin(EXPIRED); return; }
+    if (err) {
+      var any = false;
+      if (err.status === 422) FIELD_ORDER.forEach(function (k) { var m = obj(err.fields)[k]; if (typeof m === "string" && m) { me.errors[k] = m; any = true; } });
+      if (!any) me.banner = err.kind === "offline" ? "This phone is offline. Nothing was saved." : (err.message && err.message !== err.kind ? err.message : "Couldn’t save the watch. Try again.");
+      if (F !== me) { toast("Couldn’t save that", me.banner || "Open the watch and try again."); return; }
+      setSaving(false, label); showErrors(true);
+      return;
+    }
+    afterSave(me, res);
+  }
+  /* Saved. Remember the watch, load its board, say what happens next; a note from the server is shown first. */
+  function afterSave(me, res) {
+    var isNew = me.mode === "new", id = isUuid(res.watch_id) ? res.watch_id : me.id, name = str(res.name) || me.v.name.trim() || "your watch";
+    var fc = str(res.first_check), warnings = arr(res.warnings).map(str).filter(Boolean), main, sub = "";
+    if (isNew) { main = "Watching " + name; sub = fc === "started" ? "First check is running. Results in under a minute." : "First check within the hour."; }
+    else { main = "Saved"; sub = res.reset !== true ? "" : fc === "started" ? "Tandem is starting this watch again." : fc === "waiting" ? "Starting again within the hour." : ""; }
+    rememberWatch(id);
+    if (isNew) S.tab = "pairs";
+    var load = reload();
+    startFirstPolls();
+    var done = async function () {
+      if (F === me) closeSheet(true);
+      await load;
+      if (S.screen === "signin") return;
+      toast(main, sub);
+      if (!$("#sheet").hidden) return;
+      if (isNew) { window.scrollTo(0, 0); var t = $("#pairs-title") || $("#main"); t.focus({ preventScroll: true }); }
+      else if (!focusKey("edit-watch")) $("#main").focus({ preventScroll: true });
+    };
+    if (!warnings.length || F !== me) { done(); return; }
+    me.step = "note"; me.done = done;
+    openSheet('<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">Saved, with a note</h2></div>' +
+      '<ul class="note-list" data-note="warnings">' + warnings.map(function (w) { return "<li>" + esc(w) + "</li>"; }).join("") + "</ul>" +
+      '<button class="btn btn-primary btn-wide" type="button" data-act="note-done">Done</button>');
+  }
+  /* ---- delete ---- */
+  function deleteSheet() {
+    openSheet('<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">Delete this watch?</h2></div>' +
+      (F.banner ? '<div class="banner banner-danger" role="alert" data-banner="form"><strong>' + esc(F.banner) + "</strong></div>" : "") +
+      "<p>" + esc(F.name || "This watch") + " and everything Tandem has found for it will be removed. This can’t be undone.</p>" +
+      (F.booked ? "<p>Flights you marked booked are only notes in Tandem. Your United booking is not touched.</p>" : "") +
+      '<button class="btn btn-danger btn-wide" type="button" data-act="delete-confirm">Delete watch</button>' +
+      '<button class="btn btn-quiet btn-wide" type="button" data-act="delete-keep">Keep it</button>');
+  }
+  function askDelete() {
+    var b = S.board, w = b ? b.watch : null;
+    if (F && F.step === "form") { readForm(); F.step = "delete"; F.banner = ""; }
+    else if (w) F = { mode: "delete", step: "delete", id: String(w.id), name: str(w.name), booked: !!(legOf(w.booked_out_leg) || legOf(w.booked_back_leg)), v: null, banner: "", saving: false };
+    else return;
+    deleteSheet();
+  }
+  async function deleteWatch() {
+    var me = F;
+    if (!me || me.saving || me.step !== "delete") return;
+    me.saving = true;
+    $$("#sheet button").forEach(function (x) { x.disabled = true; if (x.getAttribute("data-act") === "delete-confirm") x.textContent = "Deleting…"; });
+    var res = null, err = null;
+    try { res = obj(await api("POST", "/watch/" + encodeURIComponent(me.id) + "/delete", { confirm: true })); } catch (e) { err = e; }
+    me.saving = false;
+    if (err && err.kind === "signedout") { toSignin(EXPIRED); return; }
+    // A watch that is already gone is a watch deleted.
+    if (err && !(err.kind === "error" && err.status === 404)) {
+      me.banner = err.kind === "offline" ? "This phone is offline. Nothing was deleted." : (err.message && err.message !== err.kind ? err.message : "Couldn’t delete the watch. Try again.");
+      if (F === me) deleteSheet(); else toast("Couldn’t delete that", me.banner);
+      return;
+    }
+    stopFirstPolls();
+    rememberWatch(res && isUuid(res.next_watch_id) ? res.next_watch_id : "");
+    if (F === me) closeSheet(true);
+    await reload();
+    if (S.screen === "signin") return;
+    toast("Watch deleted");
+    window.scrollTo(0, 0);
+    if ($("#sheet").hidden) $("#main").focus({ preventScroll: true });
+  }
+  /* ---- after a save: look again soon, while the first check is still to come ---- */
+  var firstTimers = [];
+  function stopFirstPolls() { firstTimers.forEach(clearTimeout); firstTimers = []; }
+  function startFirstPolls() {
+    stopFirstPolls();
+    FIRST_CHECK_MS.forEach(function (ms) {
+      firstTimers.push(setTimeout(function () {
+        var w = S.board ? S.board.watch : null;
+        var waiting = !!S.board && (S.net !== "ok" || (!!w && (w.first_check === "running" || w.first_check === "waiting")));
+        if (!signedInView() || !waiting) { stopFirstPolls(); return; }
+        loadBoard();
+      }, ms));
+    });
+  }
+  function togglePause() {
+    var b = S.board, w = b ? b.watch : null;
+    if (!w) return;
+    var pausing = modeOf(b) !== "paused";
+    mutate([["/watch/" + encodeURIComponent(w.id), { status: pausing ? "paused" : "active" }]],
+      pausing ? "Watch paused" : "Watching again", pausing ? "No checks or alerts until you resume." : "Checks resume within the hour.").then(function () { if (!pausing) startFirstPolls(); });
+  }
+  /* ---- the keyboard ----
+     A sheet is fixed to the bottom of the page. With the keyboard up that edge is under the keys, so the sheet is
+     lifted by the keyboard's height and capped to what is left, and the field being typed in is kept in view. */
+  function fitSheet() {
+    var vv = window.visualViewport, root = document.documentElement;
+    if (!vv) return;
+    var gap = Math.round(root.clientHeight - vv.height - vv.offsetTop), up = gap > 80 && Math.abs((vv.scale || 1) - 1) < 0.01;
+    root.style.setProperty("--kb", (up ? gap : 0) + "px");
+    if (up) root.style.setProperty("--vvh", Math.round(vv.height) + "px"); else root.style.removeProperty("--vvh");
+    var a = document.activeElement, sh = $("#sheet");
+    if (up && a && a.tagName === "INPUT" && sh.contains(a)) a.scrollIntoView({ block: "nearest" });
+  }
+  if (window.visualViewport) { window.visualViewport.addEventListener("resize", fitSheet); window.visualViewport.addEventListener("scroll", fitSheet); }
+
   /* ---------- network ---------- */
   function fail(kind, message, status) { var e = new Error(message || kind); e.kind = kind; e.status = status || 0; return e; }
   function isNetAuthError(err) { return !!err && (err.status === 0 || err.status == null || /retryable|fetch/i.test(String(err.name) + " " + String(err.message))); }
@@ -1661,8 +2203,13 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     try { data = await r.json(); } catch (e) { data = null; }
     var message = data && typeof data.message === "string" ? data.message : "";
     if (r.status === 401) throw fail("signedout", message, 401);
-    if (r.status === 403) throw fail("forbidden", message, 403);
-    if (!r.ok) throw fail("error", message || "The server answered " + r.status + ".", r.status);
+    if (!r.ok) {
+      var err = r.status === 403 ? fail("forbidden", message, 403) : fail("error", message || "The server answered " + r.status + ".", r.status);
+      // The server's own code, and its per-field messages when a watch was refused.
+      err.code = data && typeof data.error === "string" ? data.error : "";
+      err.fields = data ? obj(data.fields) : {};
+      throw err;
+    }
     return data;
   }
   var inflight = null, lastTry = 0;
@@ -1671,10 +2218,25 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     lastTry = Date.now();
     inflight = (async function () {
       if (!S.board) { S.screen = "gate"; S.gate = { kind: "loading", message: "" }; render(); }
+      var asked = S.want, gone = false;
       try {
-        var b = normalize(await api("GET", "/board"));
+        var raw;
+        try { raw = await api("GET", asked ? "/board?watch=" + encodeURIComponent(asked) : "/board"); }
+        catch (e) {
+          // The API itself says the remembered watch is gone (or is not an id): forget it and take the default one, once.
+          // Any other 404 or 400 (a gateway during a deploy, an account with no watches of its own) says nothing about
+          // this watch, so it stays remembered and the error is shown as any other.
+          if (!(asked && e.kind === "error" && ((e.status === 404 && e.code === "not_found") || (e.status === 400 && e.code === "bad_request")))) throw e;
+          gone = S.want === asked;
+          if (gone) rememberWatch("");
+          raw = await api("GET", "/board");
+        }
+        var b = normalize(raw);
         if (!b) throw fail("error", "Tandem sent something this page can’t read.");
         S.board = b; S.boardAt = Date.now(); S.net = "ok"; S.netMsg = ""; S.screen = "app";
+        // Remember what was served, unless another watch was picked while this was on its way.
+        if (S.want === (gone ? "" : asked)) rememberWatch(b.watch ? String(b.watch.id) : "");
+        if (gone) toast("That watch is gone", b.watch ? "Showing " + (str(b.watch.name) || "your watch") + " instead." : "");
       } catch (e) {
         if (e.kind === "signedout") { toSignin("Your sign-in expired. Enter your email for a new code."); return; }
         if (e.kind === "forbidden") { S.board = null; S.screen = "gate"; S.gate = { kind: "forbidden", message: e.message === "forbidden" ? "" : e.message }; closeSheet(true); }
@@ -1683,12 +2245,15 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       }
       render();
       // A repair is tried once per board load; the reload that follows a repair does not try again.
-      if (S.board && S.screen === "app" && S.net === "ok") { tellGone(); syncPush(!noRepair); }
+      // With no watch there is no Alerts card to keep right, so this phone's subscription is left as it is.
+      if (S.board && S.screen === "app" && S.net === "ok") { tellGone(); if (S.board.watch) syncPush(!noRepair); }
     })();
     var done = function () { inflight = null; };
     inflight.then(done, done);
     return inflight;
   }
+  /* A fresh board, after whatever load is already on its way. */
+  async function reload() { if (inflight) await inflight; return loadBoard(); }
   async function mutate(calls, okMain, okSub) {
     if (S.busy) return;
     S.busy = true;
@@ -1701,7 +2266,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       ok = true;
     } catch (e) {
       if (e.kind === "signedout") { gone = true; S.busy = false; toSignin("Your sign-in expired. Enter your email for a new code."); return; }
-      toast("Couldn’t save that", e.kind === "offline" ? "This phone is offline. Nothing changed." : (e.kind === "error" && e.message ? e.message : "Nothing changed. Try again."));
+      toast(e.code === "too_many_active" ? "Couldn’t resume" : "Couldn’t save that", e.kind === "offline" ? "This phone is offline. Nothing changed." : (e.kind === "error" && e.message ? e.message : "Nothing changed. Try again."));
     } finally { if (!gone) S.busy = false; }
     closeSheet();
     if (ok) toast(okMain, okSub);
@@ -1898,6 +2463,8 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   }
   function toSignin(message) {
     S.board = null; S.boardAt = 0; S.net = "idle"; S.session = null; S.busy = false;
+    T.list = null; T.defaults = null; T.limits = null; T.at = 0; T.error = ""; T.busy = false; T.loading = false; T.gen = (T.gen || 0) + 1; TF = null;
+    stopFirstPolls();
     P.sub = null; P.hash = ""; P.known = false; P.working = ""; P.testing = false; P.refused = false; P.msg = ""; P.bad = false; pushSeq++;
     S.screen = "signin"; S.signin = { busy: false };
     clearPassword();
@@ -1959,6 +2526,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   async function signOut() {
     closeSheet(true);
     try { if (sb) await sb.auth.signOut({ scope: "local" }); } catch (e) { /* the local session is dropped either way */ }
+    rememberWatch("");            // the next account to sign in here starts from its own default watch
     toSignin("Signed out.");
   }
 
@@ -1969,9 +2537,11 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
     if (kind === "detail") detailSheet(p); else if (kind === "booked") bookedSheet(p); else notRealSheet(p);
   }
   document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-act],[data-tab],[data-cal-day],[data-dir-pick],.pair-card,#scrim");
+    var t = e.target.closest("[data-act],[data-tab],[data-cal-day],[data-dir-pick],[data-chip-box],.pair-card,#scrim");
     if (!t) return;
-    if (t.id === "scrim") { closeSheet(); return; }
+    // A tap outside does not throw away a form, a delete question or a note that has to be read.
+    if (t.id === "scrim") { if (!F && !TF) closeSheet(); return; }
+    if (t.hasAttribute("data-chip-box")) { var entry = $(".chip-entry", t); if (entry && !entry.disabled) entry.focus(); return; }
     if (t.hasAttribute("data-tab")) { goTab(t.getAttribute("data-tab"), false); return; }
     if (t.hasAttribute("data-dir-pick")) { S.dir = t.getAttribute("data-dir-pick") === "back" ? "back" : "out"; render(); focusKey("dir:" + S.dir); return; }
     if (t.hasAttribute("data-cal-day")) { S.picked[S.dir] = t.getAttribute("data-cal-day"); render(); focusKey("day:" + S.picked[S.dir]); return; }
@@ -1981,22 +2551,40 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       if (t.classList.contains("pair-card") && !e.target.closest("a,button")) openPairSheet("detail", pid);
       return;
     }
-    if (act === "close") { closeSheet(); return; }
+    if (act === "close") { if (!(F && F.saving)) closeSheet(); return; }
     if (act === "retry") { loadBoard(); return; }
     if (act === "signout") { signOut(); return; }
     if (act === "toggle-password") { showPassword($("#signin-password").type === "password"); return; }
+    if (act.indexOf("trip-") === 0) { tripAct(act, t); return; }
     if (act === "detail" || act === "booked" || act === "notreal") { openPairSheet(act, pid || (sheetPair && sheetPair.id)); return; }
     if (!S.board) return;
     if (act === "alerts-on") { alertsOn(); return; }      // called straight from the tap: it asks permission before anything async
     if (act === "alerts-test") { alertsTest(); return; }
     if (act === "alerts-off") { alertsOff(); return; }
-    var w = S.board.watch;
-    if (act === "toggle-pause") {
-      var pausing = modeOf(S.board) !== "paused";
-      mutate([["/watch/" + encodeURIComponent(w.id), { status: pausing ? "paused" : "active" }]],
-        pausing ? "Watch paused" : "Watching again", pausing ? "No checks or alerts until you resume." : "Checks resume within the hour.");
-      return;
+    if (act === "switcher") { switcherSheet(); return; }
+    if (act === "pick-watch") { pickWatch(t.getAttribute("data-watch-id")); return; }
+    if (act === "new-watch") { openWatchForm("new"); return; }
+    if (act === "note-done") { if (F && F.step === "note" && F.done) F.done(); return; }
+    if (act === "delete-confirm") { deleteWatch(); return; }
+    if (act === "delete-keep") { if (F && F.v) { F.step = "form"; F.banner = ""; drawForm(); } else closeSheet(); return; }
+    if (F && F.step === "form") {
+      var side = t.getAttribute("data-side") === "to" ? "to" : "from";
+      if (act === "form-save") { saveWatch(); return; }
+      if (act === "chip-remove") { var code = t.getAttribute("data-code"); F.v[side] = F.v[side].filter(function (c) { return c !== code; }); syncChips(side); return; }
+      if (act === "metro") { addCodes(side, expandCode(t.getAttribute("data-code"))); syncChips(side); return; }
+      if (act === "seg") {
+        var key = t.getAttribute("data-seg-key");
+        F.v[key === "pax" ? "pax" : "stops"] = Number(t.getAttribute("data-val"));
+        $$('[data-seg="' + key + '"] button').forEach(function (x) { x.setAttribute("aria-pressed", String(x === t)); });
+        noteReset();
+        return;
+      }
     }
+    var w = S.board.watch;
+    if (!w) return;
+    if (act === "edit-watch") { openWatchForm("edit"); return; }
+    if (act === "delete-watch") { askDelete(); return; }
+    if (act === "toggle-pause" || act === "form-pause") { togglePause(); return; }
     if (act === "unbook") { unbookSheet(t.getAttribute("data-leg-id")); return; }
     if (act === "unbook-confirm") { mutate([["/leg/" + encodeURIComponent(t.getAttribute("data-leg-id")), { booked: false }]], "Marked as not booked", "Tandem is hunting both directions again."); return; }
     var p = sheetPair;
@@ -2011,9 +2599,18 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   });
   document.addEventListener("keydown", function (e) {
     var sh = $("#sheet");
-    if (e.key === "Escape" && !sh.hidden) { closeSheet(); return; }
+    if (e.key === "Escape" && !sh.hidden) {
+      if (F && F.saving) return;
+      if (F && F.step === "note" && F.done) F.done(); else closeSheet();
+      return;
+    }
+    if (e.target.classList && e.target.classList.contains("chip-entry") && F && F.step === "form") {
+      var side = e.target.id === "wf-to" ? "to" : "from";
+      if (e.key === "Enter") { e.preventDefault(); e.target.value = takeText(side, e.target.value, true); syncChips(side); return; }
+      if (e.key === "Backspace" && e.target.value === "" && F.v[side].length) { e.preventDefault(); F.v[side].pop(); syncChips(side); return; }
+    }
     if (e.key === "Tab" && !sh.hidden) {
-      var f = $$("a[href],button:not([disabled])", sh);
+      var f = $$("a[href],button:not([disabled]),input:not([disabled])", sh);
       if (!f.length) { e.preventDefault(); return; }
       var first = f[0], last = f[f.length - 1], a = document.activeElement;
       if (e.shiftKey && (a === first || a === sh)) { e.preventDefault(); last.focus(); }
@@ -2025,9 +2622,208 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       e.preventDefault(); openPairSheet("detail", e.target.getAttribute("data-pair-id"));
     }
   });
+  /* The watch form: chips as he types, the reset note as soon as it applies, thousands separators once he leaves the miles box
+     (never while he is in it: rewriting a box under the caret moves the caret). */
+  $("#sheet").addEventListener("input", function (e) {
+    if (!F || F.step !== "form") return;
+    if (e.target.classList.contains("chip-entry")) chipEntry(e.target); else noteReset();
+  });
+  $("#sheet").addEventListener("change", function () { noteReset(); });
+  $("#sheet").addEventListener("focusout", function (e) { if (e.target.id === "wf-cap") e.target.value = capShown(e.target.value); });
   $("#signin-form").addEventListener("submit", function (e) { e.preventDefault(); signIn(); });
   /* Show/Hide must not take the caret out of the password field, or the keyboard drops mid-typing. */
   $("#pw-toggle").addEventListener("mousedown", function (e) { e.preventDefault(); });
+
+  /* ---------- Trips: the one-way alerts (GET /trips, POST /trips, /trip/:id[/edit|/delete]) ----------
+     Everything shown, and every default the form starts from, comes from the server. */
+  var T = { list: null, defaults: null, limits: null, at: 0, loading: false, error: "" };
+  var TF = null;
+  function tripCodes(list) { return arr(list).map(str).filter(Boolean).map(esc).join(" · "); }
+  function tripLine(t) {
+    var cabins = arr(t.cabins), cab = cabins.length > 1 ? "Business or first" : cabins[0] === "first" ? "First" : "Business";
+    var stops = num(t.max_stops) === 0 ? "nonstop only" : "up to " + plural(num(t.max_stops) || 0, "stop", "stops");
+    var ex = arr(t.exclude_carriers).map(str).filter(Boolean);
+    return esc(cab) + " · up to " + full(num(t.max_miles) || 0) + " miles each way, per person · " + plural(num(t.min_seats) || 1, "seat", "seats") + " on one flight · " + stops + (ex.length ? " · not " + esc(ex.join(", ")) : "");
+  }
+  function tripCard(t) {
+    var paused = t.status === "paused", id = esc(str(t.id));
+    return '<article class="trip-card' + (paused ? " is-paused" : "") + '" data-trip="' + id + '"><div class="section-head"><h3>' + esc(str(t.name)) + "</h3>" +
+      '<span class="tag">' + (paused ? "Paused" : "Watching") + "</span></div>" +
+      '<p class="trip-line"><b>' + tripCodes(t.origins) + "</b> to <b>" + tripCodes(t.dests) + "</b></p>" +
+      '<p class="trip-line">' + esc(fmtLong(str(t.from))) + " to " + esc(fmtLong(str(t.to))) + "</p>" +
+      '<p class="trip-line fine">' + tripLine(t) + "</p>" +
+      '<div class="trip-actions"><button class="btn btn-quiet" type="button" data-act="trip-edit" data-trip-id="' + id + '" data-fk="trip-edit:' + id + '">Edit</button>' +
+      '<button class="btn btn-quiet" type="button" data-act="trip-pause" data-trip-id="' + id + '" data-fk="trip-pause:' + id + '"' + (T.busy ? " disabled" : "") + ">" + (paused ? "Resume" : "Pause") + "</button></div></article>";
+  }
+  function renderTrips() {
+    var el = $("#trips-body");
+    if (!el || $("#screen-trips").hidden) return;
+    if (!T.list && !T.loading && !T.error) { setTimeout(loadTrips, 0); }   // a cold start or reload at #trips
+    var html = '<p class="trip-line">Tandem checks each trip every hour and alerts you when one flight fits. Nothing is sent from 11 PM to 7 AM.</p>';
+    if (T.error) html += '<div class="banner banner-danger" role="alert"><strong>' + esc(T.error) + '</strong><button class="text-btn" type="button" data-act="trip-reload">Try again</button></div>';
+    if (!T.list) {
+      html += T.error ? "" : '<div class="panel"><p>Loading your trips…</p></div>';
+    } else {
+      if (!T.list.length) html += '<div class="panel" data-panel="trips-empty"><p class="empty-big">No trips yet</p><p>Add one and Tandem starts watching it within the hour.</p></div>';
+      html += T.list.map(tripCard).join("");
+      var full_ = T.limits && num(T.limits.max_trips) != null && T.list.length >= T.limits.max_trips;
+      html += '<button class="btn btn-primary btn-wide" type="button" data-act="trip-new" data-fk="trip-new"' + (full_ ? " disabled" : "") + ">Add a trip</button>" +
+        (full_ ? '<p class="fine">That is as many trips as Tandem can keep. Delete one to add another.</p>' : "");
+    }
+    el.innerHTML = html;
+  }
+  async function loadTrips() {
+    if (T.loading) return;
+    T.loading = true; T.error = "";
+    var gen = T.gen || 0;
+    try {
+      var d = obj(await api("GET", "/trips"));
+      if ((T.gen || 0) !== gen) return;                 // signed out while it loaded: nothing of that account lands
+      T.list = arr(d.trips).map(obj); T.defaults = obj(d.defaults); T.limits = obj(d.limits); T.at = Date.now();
+    } catch (e) {
+      if ((T.gen || 0) !== gen) return;
+      if (e.kind === "signedout") { T.loading = false; toSignin(EXPIRED); return; }
+      T.error = e.kind === "offline" ? "This phone is offline. Your trips will load when it is back." : (e.message && e.message !== e.kind ? e.message : "Couldn’t load your trips.");
+    }
+    T.loading = false; renderTrips();
+  }
+  function findTrip(id) { var l = T.list || []; for (var i = 0; i < l.length; i++) if (String(l[i].id) === String(id)) return l[i]; return null; }
+  function openTripForm(id) {
+    if (!T.list) return;
+    var t = id ? findTrip(id) : null;
+    if (id && !t) return;
+    var d = T.defaults || {};
+    var src = t || { name: "", origins: [], dests: [], from: "", to: "", cabins: arr(d.cabins), max_miles: d.max_miles, min_seats: d.min_seats, max_stops: d.max_stops, exclude_carriers: arr(d.exclude_carriers) };
+    TF = { id: t ? String(t.id) : "", name: t ? str(t.name) : "", paused: !!t && t.status === "paused", step: "form", errors: {}, banner: "", saving: false,
+      v: { name: str(src.name), origins: arr(src.origins).map(str).join(", "), dests: arr(src.dests).map(str).join(", "), from: str(src.from), to: str(src.to),
+        cabins: arr(src.cabins).length > 1 ? "both" : str(arr(src.cabins)[0]) === "first" ? "first" : arr(src.cabins).length ? "business" : "both",
+        max_miles: num(src.max_miles) != null ? full(src.max_miles) : "", min_seats: num(src.min_seats) != null ? String(src.min_seats) : "2",
+        max_stops: num(src.max_stops) != null ? String(src.max_stops) : "2", exclude: arr(src.exclude_carriers).map(str).join(", ") } };
+    drawTripForm();
+  }
+  function tripErr(key) { return TF.errors[key] ? '<p class="field-err" id="tf-' + key + '-err" role="alert">' + esc(TF.errors[key]) + "</p>" : ""; }
+  function drawTripForm() {
+    var v = TF.v, edit = !!TF.id, lim = T.limits || {}, inv = function (k) { return TF.errors[k] ? ' aria-invalid="true"' : ""; };
+    var seatMax = num(lim.seats_max) || 9, seatOpts = "";
+    for (var i = 1; i <= seatMax; i++) seatOpts += '<option value="' + i + '"' + (String(i) === v.min_seats ? " selected" : "") + ">" + i + (i === 1 ? " seat" : " seats") + "</option>";
+    var stopOpts = [[0, "Nonstop only"], [1, "Up to 1 stop"], [2, "Up to 2 stops"]].map(function (o) { return '<option value="' + o[0] + '"' + (String(o[0]) === v.max_stops ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
+    var cab = [["business", "Business"], ["first", "First"], ["both", "Both"]].map(function (o) {
+      return '<button class="dir-btn" type="button" data-act="trip-cabin" data-val="' + o[0] + '" aria-pressed="' + (v.cabins === o[0]) + '"><b>' + o[1] + "</b></button>";
+    }).join("");
+    var maxN = num(lim.airports_max) || 4;
+    var html = '<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">' + (edit ? "Edit trip" : "New trip") + '</h2><button class="text-btn" type="button" data-act="close">Cancel</button></div>' +
+      '<div class="banner banner-danger" role="alert" data-banner="form"' + (TF.banner ? "" : " hidden") + "><strong>" + esc(TF.banner) + "</strong></div>" +
+      '<div class="form" data-form="trip">' +
+      '<div class="field"><label for="tf-name">Name</label><input class="input" id="tf-name" type="text" maxlength="' + (num(lim.name_max) || 40) + '" autocomplete="off" spellcheck="false" enterkeyhint="next" value="' + esc(v.name) + '"' + inv("name") + ">" + tripErr("name") + "</div>" +
+      '<div class="field"><label for="tf-origins">From</label><input class="input" id="tf-origins" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="' + esc(v.origins) + '"' + inv("origins") + ">" +
+      '<p class="hint">Up to ' + maxN + " airports, by 3-letter code, separated by commas.</p>" + tripErr("origins") + "</div>" +
+      '<div class="field"><label for="tf-dests">To</label><input class="input" id="tf-dests" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="next" value="' + esc(v.dests) + '"' + inv("dests") + ">" + tripErr("dests") + "</div>" +
+      '<div class="field" role="group" aria-labelledby="tf-when"><span class="group-label" id="tf-when">Fly between</span><div class="form-grid">' +
+      '<div class="field"><label class="sub" for="tf-from">Earliest</label><input class="input" id="tf-from" type="date" value="' + esc(v.from) + '"' + inv("from") + "></div>" +
+      '<div class="field"><label class="sub" for="tf-to">Latest</label><input class="input" id="tf-to" type="date" value="' + esc(v.to) + '"' + inv("to") + "></div></div>" + tripErr("from") + tripErr("to") + "</div>" +
+      '<div class="field"><span class="group-label">Cabin</span><div class="dir-seg' + (TF.errors.cabins ? " is-invalid" : "") + '" role="group" aria-label="Cabin" style="grid-template-columns:repeat(3,minmax(0,1fr))">' + cab + "</div>" + tripErr("cabins") + "</div>" +
+      '<div class="field"><label for="tf-miles">Max miles per person, one way</label><input class="input num" id="tf-miles" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="' + esc(v.max_miles) + '"' + inv("max_miles") + ">" + tripErr("max_miles") + "</div>" +
+      '<div class="field"><label for="tf-seats">Seats open on the same flight</label><select class="input" id="tf-seats">' + seatOpts + "</select>" + tripErr("min_seats") + "</div>" +
+      '<div class="field"><label for="tf-stops">Stops</label><select class="input" id="tf-stops">' + stopOpts + "</select>" + tripErr("max_stops") + "</div>" +
+      '<div class="field"><label for="tf-ex">Leave out airlines</label><input class="input" id="tf-ex" type="text" autocapitalize="characters" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(v.exclude) + '"' + inv("exclude_carriers") + ">" +
+      '<p class="hint">2-letter airline codes, separated by commas. Booked with United miles; partner airlines are included unless you list them here.</p>' + tripErr("exclude_carriers") + "</div>" +
+      (edit ? '<div class="form-actions"><button class="btn btn-quiet" type="button" data-act="trip-form-pause">' + (TF.paused ? "Resume trip" : "Pause trip") + "</button>" +
+        '<button class="text-btn text-danger" type="button" data-act="trip-delete">Delete trip…</button></div>' : "") +
+      "</div>" +
+      '<div class="sheet-foot"><button class="btn btn-primary btn-wide" type="button" id="tf-save" data-act="trip-save">' + (edit ? "Save changes" : "Start watching") + "</button></div>";
+    openSheet(html, true);
+  }
+  function readTripForm() {
+    if (!TF || TF.step !== "form") return;
+    var g = function (id) { var e = $("#" + id); return e ? e.value : ""; };
+    TF.v.name = g("tf-name"); TF.v.origins = g("tf-origins"); TF.v.dests = g("tf-dests"); TF.v.from = g("tf-from"); TF.v.to = g("tf-to");
+    TF.v.max_miles = g("tf-miles"); TF.v.min_seats = g("tf-seats") || TF.v.min_seats; TF.v.max_stops = g("tf-stops") || TF.v.max_stops; TF.v.exclude = g("tf-ex");
+  }
+  function codeList(text) { return String(text).split(/[\s,;]+/).map(function (x) { return x.trim().toUpperCase(); }).filter(Boolean); }
+  function tripBody() {
+    var v = TF.v, m = String(v.max_miles).replace(/[,\s]/g, "");
+    return { name: v.name.trim(), origins: codeList(v.origins), dests: codeList(v.dests), from: v.from, to: v.to,
+      cabins: v.cabins === "both" ? ["business", "first"] : [v.cabins], max_miles: /^\d{1,9}$/.test(m) ? Number(m) : m,
+      min_seats: Number(v.min_seats), max_stops: Number(v.max_stops), exclude_carriers: codeList(v.exclude) };
+  }
+  function tripFail(me, err, redraw) {
+    if (err.kind === "signedout") { toSignin(EXPIRED); return true; }
+    me.errors = err.fields && Object.keys(err.fields).length ? err.fields : {};
+    me.banner = err.kind === "offline" ? "This phone is offline. Nothing was saved." : Object.keys(me.errors).length ? "Check the highlighted fields." : (err.message && err.message !== err.kind ? err.message : "Couldn’t save the trip. Try again.");
+    if (TF === me) redraw();
+    return false;
+  }
+  async function saveTrip() {
+    var me = TF;
+    if (!me || me.saving || me.step !== "form") return;
+    readTripForm();
+    me.saving = true; me.errors = {}; me.banner = "";
+    $$("#sheet button").forEach(function (x) { x.disabled = true; if (x.id === "tf-save") x.textContent = "Saving…"; });
+    var err = null;
+    try { await api("POST", me.id ? "/trip/" + encodeURIComponent(me.id) + "/edit" : "/trips", tripBody()); } catch (e) { err = e; }
+    me.saving = false;
+    if (err) { tripFail(me, err, drawTripForm); return; }
+    if (TF === me) closeSheet(true);
+    await loadTrips();
+    toast(me.id ? "Trip saved" : "Trip added", "Tandem checks it within the hour.");
+    if ($("#sheet").hidden) $("#trips-title").focus({ preventScroll: true });
+  }
+  async function tripStatus(id, status) {
+    var me = TF; T.busy = true; renderTrips();
+    var err = null;
+    try { await api("POST", "/trip/" + encodeURIComponent(id), { status: status }); } catch (e) { err = e; }
+    T.busy = false;
+    if (err) {
+      if (err.kind === "signedout") { toSignin(EXPIRED); return; }
+      renderTrips(); toast("Couldn’t change that", err.kind === "offline" ? "This phone is offline. Nothing changed." : (err.message && err.message !== err.kind ? err.message : "Try again."));
+      return;
+    }
+    if (me) closeSheet(true);
+    await loadTrips();
+    toast(status === "paused" ? "Trip paused" : "Watching again", status === "paused" ? "No checks or alerts until you resume." : "Tandem checks it within the hour.");
+  }
+  function tripDeleteSheet() {
+    openSheet('<div class="sheet-head"><h2 class="sheet-title" id="sheet-title">Delete this trip?</h2></div>' +
+      (TF.banner ? '<div class="banner banner-danger" role="alert"><strong>' + esc(TF.banner) + "</strong></div>" : "") +
+      "<p>" + esc(TF.name || "This trip") + " will stop being watched. This can’t be undone.</p>" +
+      '<button class="btn btn-danger btn-wide" type="button" data-act="trip-delete-confirm">Delete trip</button>' +
+      '<button class="btn btn-quiet btn-wide" type="button" data-act="trip-delete-keep">Keep it</button>');
+  }
+  async function deleteTripNow() {
+    var me = TF;
+    if (!me || me.saving || me.step !== "delete") return;
+    me.saving = true;
+    $$("#sheet button").forEach(function (x) { x.disabled = true; if (x.getAttribute("data-act") === "trip-delete-confirm") x.textContent = "Deleting…"; });
+    var err = null;
+    try { await api("POST", "/trip/" + encodeURIComponent(me.id) + "/delete", { confirm: true }); } catch (e) { err = e; }
+    me.saving = false;
+    if (err && !(err.kind === "error" && err.status === 404)) {
+      if (err.kind === "signedout") { toSignin(EXPIRED); return; }
+      me.banner = err.kind === "offline" ? "This phone is offline. Nothing was deleted." : (err.message && err.message !== err.kind ? err.message : "Couldn’t delete the trip. Try again.");
+      if (TF === me) tripDeleteSheet();
+      return;
+    }
+    if (TF === me) closeSheet(true);
+    await loadTrips();
+    toast("Trip deleted");
+    if ($("#sheet").hidden) $("#trips-title").focus({ preventScroll: true });
+  }
+  function tripAct(act, t) {
+    var id = t.getAttribute("data-trip-id") || "";
+    if (act === "trip-reload") { loadTrips(); return; }
+    if (act === "trip-new") { openTripForm(""); return; }
+    if (act === "trip-edit") { openTripForm(id); return; }
+    if (act === "trip-pause") { var tr = findTrip(id); if (tr && !T.busy) tripStatus(id, tr.status === "paused" ? "active" : "paused"); return; }
+    if (!TF) return;
+    if (act === "trip-cabin" && TF.step === "form") { TF.v.cabins = t.getAttribute("data-val"); $$('[aria-label="Cabin"] button').forEach(function (x) { x.setAttribute("aria-pressed", String(x === t)); }); return; }
+    if (act === "trip-save") { saveTrip(); return; }
+    if (act === "trip-form-pause") { if (!TF.saving) tripStatus(TF.id, TF.paused ? "active" : "paused"); return; }
+    if (act === "trip-delete") { readTripForm(); TF.step = "delete"; TF.banner = ""; tripDeleteSheet(); return; }
+    if (act === "trip-delete-keep") { TF.step = "form"; TF.banner = ""; drawTripForm(); return; }
+    if (act === "trip-delete-confirm") { deleteTripNow(); return; }
+  }
+  /* miles get their thousands separators once he leaves the box, never while he is in it */
+  $("#sheet").addEventListener("focusout", function (e) { if (e.target.id === "tf-miles") { var d = e.target.value.replace(/[,\s]/g, ""); if (/^\d{1,9}$/.test(d)) e.target.value = full(Number(d)); } });
 
   /* Refetch when the app comes back to the front, when the phone regains a connection, and every five minutes while visible. */
   function signedInView() { return S.screen !== "signin" && !(S.screen === "gate" && S.gate.kind === "forbidden"); }
@@ -2037,25 +2833,30 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
   window.addEventListener("online", function () { if (signedInView()) loadBoard(); });
   setInterval(function () { if (document.visibilityState === "visible" && signedInView()) loadBoard(); }, REFRESH_MS);
 
-  /* ---------- routes: #pairs, #dates, #watch ----------
+  /* ---------- routes: #pairs, #dates, #watch, each optionally followed by /<watch id> ----------
      A notification opens the app at one of these. The hash is cleared once read, so the same link works a second time. */
+  var ROUTE_RE = /^#(pairs|dates|watch|trips)(?:\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}))?$/;
   function routeFromHash() {
-    var tab = location.hash.replace("#", "");
-    if (tab !== "pairs" && tab !== "dates" && tab !== "watch") return "";
+    var m = ROUTE_RE.exec(location.hash);
+    if (!m) return null;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) { /* the tab still opens */ }
-    return tab;
+    return { tab: m[1], watch: m[2] || "" };
   }
-  function openRoute(tab) {
-    if (tab !== "pairs" && tab !== "dates" && tab !== "watch") return;
-    goTab(tab, S.screen === "app" && !!S.board);
-    if (signedInView() && Date.now() - lastTry > 3000) loadBoard();
+  function openRoute(tab, watch) {
+    if (tab !== "pairs" && tab !== "dates" && tab !== "watch" && tab !== "trips") return;
+    // A link that names a watch: remember it first, so the board that loads is that watch's.
+    var other = isUuid(watch) && watch.toLowerCase() !== S.want;
+    if (other) rememberWatch(watch);
+    goTab(tab, S.screen === "app" && !!S.board && !!S.board.watch);
+    if (signedInView() && (other || Date.now() - lastTry > 3000)) reload();
   }
-  window.addEventListener("hashchange", function () { openRoute(routeFromHash()); });
+  window.addEventListener("hashchange", function () { var r = routeFromHash(); if (r) openRoute(r.tab, r.watch); });
 
   /* ---------- boot ---------- */
   function boot() {
-    var tab = routeFromHash();
-    if (tab) S.tab = tab;
+    var r = routeFromHash();
+    S.want = rememberedWatch();
+    if (r) { S.tab = r.tab; if (r.watch) rememberWatch(r.watch); }
     S.screen = "gate"; S.gate = { kind: "loading", message: "" };
     render();
     if (!initAuth()) { toSignin(""); setSigninMsg("The sign-in library didn’t load. Check your connection, then close and reopen Tandem.", true); return; }
@@ -2074,7 +2875,7 @@ var UNITED_HOST = "www.united.com", SA_HOST = "seats.aero";
       toast("Tandem was updated", "Close and reopen the app to use the new version.");
     });
     // A tapped notification, when the app is already open: the worker names the tab to show.
-    navigator.serviceWorker.addEventListener("message", function (e) { var d = obj(e.data); if (d.tandem === "route") openRoute(str(d.tab)); });
+    navigator.serviceWorker.addEventListener("message", function (e) { var d = obj(e.data); if (d.tandem === "route") openRoute(str(d.tab), str(d.watch)); });
     window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
 })();
