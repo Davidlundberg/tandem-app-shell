@@ -8,7 +8,7 @@
  *     shell. A launch with any connectivity renders the deployed build; a slow or
  *     offline launch renders the cached one at once. (Cache-first navigations left
  *     an installed iOS app pinned to an old build in a sibling app.)
- *   - Shell assets (manifest, icons, fonts) and the pinned supabase-js UMD:
+ *   - Shell assets (manifest, icons, fonts) and the pinned supabase-js bundle:
  *     cache-first, precached at install.
  *   - Everything else passes straight through and is NEVER cached. That covers
  *     *.supabase.co: sign-in and the travel-api board. The board is live data; a
@@ -23,9 +23,10 @@
  *     notification. Every push ends in showNotification, whatever arrived: a push that shows nothing
  *     makes Safari take the permission away.
  *   - notificationclick: opens the app at the notification's own link, which must be inside this
- *     app's scope; anything else opens the app root.
+ *     app's scope; anything else opens the app root. A link may name a tab (#pairs, #dates, #watch)
+ *     and, after a slash, the watch it is about.
  */
-var VERSION = "0.2.2";
+var VERSION = "0.4.0";
 var SHELL_CACHE = "tandem-shell-" + VERSION;
 var NAV_NETWORK_TIMEOUT_MS = 3000;
 var SUPABASE_UMD = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.110.0/dist/umd/supabase.js";
@@ -47,7 +48,7 @@ self.addEventListener("install", function (e) {
     caches.open(SHELL_CACHE).then(function (c) {
       // {cache:"reload"} bypasses the HTTP cache so a version bump precaches the fresh shell.
       var local = SHELL.map(function (u) { return new Request(u, { cache: "reload" }); });
-      // CORS mode so the cached response still satisfies the page's SRI check.
+      // CORS mode so the cached response still satisfies the page's integrity check.
       var umd = new Request(SUPABASE_UMD, { mode: "cors", credentials: "omit" });
       return c.addAll(local).then(function () {
         return fetch(umd).then(function (r) { if (r.ok) return c.put(umd, r); }).catch(function () {});
@@ -74,7 +75,7 @@ self.addEventListener("fetch", function (e) {
   // Never intercept or cache Supabase (sign-in and the board).
   if (url.hostname === "supabase.co" || url.hostname.slice(-12) === ".supabase.co") return;
 
-  // The pinned supabase-js UMD: cache-first.
+  // The pinned supabase-js bundle: cache-first.
   if (req.url === SUPABASE_UMD) {
     e.respondWith(caches.open(SHELL_CACHE).then(function (c) {
       return c.match(req).then(function (hit) {
@@ -146,9 +147,11 @@ function appUrl(navigate) {
     return u.href;
   } catch (err) { return scope; }
 }
+/* The tab a link names, and the watch when it names one: #pairs, #dates or #watch, optionally followed by /<watch id>. */
+var ROUTE_RE = /^(pairs|dates|watch)(?:\/([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}))?$/;
 function tabOf(url) {
-  var i = url.indexOf("#"), tab = i >= 0 ? url.slice(i + 1) : "";
-  return tab === "pairs" || tab === "dates" || tab === "watch" ? tab : "";
+  var i = url.indexOf("#"), m = i >= 0 ? ROUTE_RE.exec(url.slice(i + 1)) : null;
+  return m ? { tab: m[1], watch: m[2] ? m[2].toLowerCase() : null } : null;
 }
 
 self.addEventListener("push", function (e) {
@@ -171,7 +174,7 @@ self.addEventListener("notificationclick", function (e) {
       // Already open: bring it forward and take it to the link. If it cannot be navigated, name the tab instead.
       return Promise.resolve().then(function () { return open.focus(); }).catch(function () { return open; }).then(function (c) {
         var client = c || open;
-        var tell = function () { if (tabOf(url)) client.postMessage({ tandem: "route", tab: tabOf(url) }); };
+        var tell = function () { var r = tabOf(url); if (r) client.postMessage({ tandem: "route", tab: r.tab, watch: r.watch }); };
         if (typeof client.navigate !== "function") { tell(); return null; }
         return client.navigate(url).catch(function () { tell(); return null; });
       });
